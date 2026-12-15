@@ -275,8 +275,8 @@ function StudentRecord({ identity }: { identity: Identity }) {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Classes attended" value={present} hint="since you joined" />
-        <Stat label="Classes marked" value={marked} hint="every mark counts once" />
+        <Stat label="Classes attended" value={present} />
+        <Stat label="Classes marked" value={marked} />
         <Stat
           label="Attendance"
           value={overall}
@@ -284,11 +284,7 @@ function StudentRecord({ identity }: { identity: Identity }) {
           tone={tone}
           hint={<Meter value={overall} tone={tone} />}
         />
-        <Stat
-          label="Classes recorded"
-          value={sessions.length}
-          hint={`${bySubject.length} ${bySubject.length === 1 ? "subject" : "subjects"}`}
-        />
+        <Stat label="Classes recorded" value={sessions.length} />
       </div>
 
       <section className="mt-9">
