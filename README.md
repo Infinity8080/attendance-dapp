@@ -197,6 +197,49 @@ Returns the student count, every session, and the totals. A 503 status means the
 
 ---
 
+## The same commands without make
+
+Run these from the repository root if you do not have `make`.
+
+```bash
+# one-time setup
+git submodule update --init
+(cd contracts && forge build)
+(cd web && pnpm install)
+
+# terminal 1 - the chain
+(cd contracts && anvil --host 127.0.0.1 --port 8545 --chain-id 31337)
+
+# terminal 2 - deploy, seed, sync
+(cd contracts && forge script script/Seed.s.sol:Seed --rpc-url http://127.0.0.1:8545 --broadcast)
+node scripts/sync.mjs
+
+# terminal 2 - the web app
+(cd web && pnpm dev)
+```
+
+Other tasks:
+
+```bash
+(cd contracts && forge test -vv)      # tests
+(cd contracts && forge fmt)           # format
+(cd contracts && forge build)         # compile only
+node scripts/sync.mjs                 # re-copy ABI and address
+(cd contracts && forge clean)         # remove build output
+rm -rf web/.next                      # remove the Next.js build cache
+```
+
+To deploy an empty contract instead of the demo data, use `script/Deploy.s.sol:Deploy`
+in place of `script/Seed.s.sol:Seed`.
+
+If `forge` or `anvil` is not found, add the Foundry folder to `PATH` for the session:
+
+```bash
+export PATH="$PATH:$HOME/.config/.foundry/bin"
+```
+
+---
+
 ## Troubleshooting
 
 **The page shows zeros and "the local chain did not answer".**
