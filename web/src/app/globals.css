@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --ink: #16181d;
+  --paper: #f2eee3;
+  --stamp: #b23a2e;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Paper grain. Keeps the flat colour from looking like a plain div. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.45;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: var(--stamp);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: 3px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .ledger-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 43px,
+      rgba(22, 24, 29, 0.05) 43px,
+      rgba(22, 24, 29, 0.05) 44px
+    );
+  }
+
+  .rule-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-ink-faint;
+  }
+
+  .stamp {
+    @apply inline-flex items-center gap-1.5 border px-2 py-[3px] font-mono text-[10px] uppercase tracking-[0.16em];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border border-ink bg-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper transition-all duration-150;
+    box-shadow: 2px 2px 0 0 rgba(22, 24, 29, 0.55);
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 rgba(22, 24, 29, 0.9);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-ink;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    @apply bg-ink text-paper;
+  }
+
+  .field {
+    @apply w-full border border-ink/25 bg-paper-card px-3 py-2.5 font-mono text-[13px] transition-colors;
+  }
+
+  .field:focus {
+    @apply border-ink;
+  }
+
+  .sheet {
+    @apply border border-ink/15 bg-paper-card;
+    box-shadow: 4px 4px 0 0 rgba(22, 24, 29, 0.9);
+  }
+
+  .tick-row {
+    @apply grid items-center gap-3 border-b border-ink/10 px-4 py-3 transition-colors;
+  }
+
+  .tick-row:hover {
+    @apply bg-paper-deep/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* RainbowKit modal, reshaped to sit on the paper theme. */
+[data-rk] .iekbcc0 {
+  border-radius: 0 !important;
+}
