@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A stat card that expands into an overlay with the details behind the number.
- * Shared element transition, after the Aceternity expandable card.
+ * Opens with a quick rise, closes the moment you click away or press Escape.
  */
 export function ExpandableStat({
   id,
@@ -53,12 +53,10 @@ export function ExpandableStat({
     <MotionConfig reducedMotion="user">
       <motion.button
         type="button"
-        layoutId={`stat-card-${id}`}
         onClick={onOpen}
         whileHover={{ y: -2 }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
         className="soft-card group relative p-5 text-left"
       >
         <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -88,11 +86,12 @@ export function ExpandableStat({
       <AnimatePresence>
         {open ? (
           <motion.div
+            key="overlay"
             className="fixed inset-0 z-50 overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
             role="dialog"
             aria-modal="true"
@@ -101,9 +100,11 @@ export function ExpandableStat({
 
             <div className="flex min-h-full items-start justify-center p-5">
               <motion.div
-                layoutId={`stat-card-${id}`}
+                initial={{ opacity: 0, y: 14, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
                 onClick={(event) => event.stopPropagation()}
-                transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
                 className="soft-card relative mt-[8vh] w-full max-w-[420px] p-6"
               >
                 <button
