@@ -56,7 +56,16 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
   }, [isConnected, chainId]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative flex min-h-dvh flex-col">
+      {/* A light wash behind the bar, so the glass has colour to blur. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] [mask-image:linear-gradient(to_bottom,black_0%,black_30%,transparent_100%)]"
+        style={{
+          background:
+            "radial-gradient(70% 60% at 50% 0%, hsl(90 45% 60% / 0.16) 0%, transparent 70%), radial-gradient(35% 40% at 85% 5%, hsl(41 99% 59% / 0.1) 0%, transparent 70%)",
+        }}
+      />
       <div className="sticky top-3 z-40">
         <div className="page">
           <div className="glass-bar flex h-14 items-center justify-between gap-4 px-5">

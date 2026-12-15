@@ -6,8 +6,8 @@
   :root {
     color-scheme: light;
 
-    /* Warm paper white, near-black ink, soft borders. */
-    --background: 60 40% 98%;
+    /* Very light sage, near-black ink, soft borders. */
+    --background: 90 33% 97%;
     --foreground: 0 0% 12%;
 
     --card: 0 0% 100%;
@@ -17,12 +17,12 @@
     --popover-foreground: 0 0% 12%;
 
     --primary: 0 0% 12%;
-    --primary-foreground: 60 40% 98%;
+    --primary-foreground: 90 33% 97%;
 
-    --secondary: 45 24% 95%;
+    --secondary: 90 24% 94%;
     --secondary-foreground: 0 0% 12%;
 
-    --muted: 45 20% 94%;
+    --muted: 90 22% 94%;
     --muted-foreground: 0 0% 40%;
 
     --accent: 68 71% 57%;
@@ -31,8 +31,8 @@
     --destructive: 3 100% 71%;
     --destructive-foreground: 0 0% 12%;
 
-    --border: 40 14% 89%;
-    --input: 40 14% 87%;
+    --border: 88 12% 88%;
+    --input: 88 10% 86%;
     --ring: 0 0% 12%;
 
     --radius: 0.9rem;
