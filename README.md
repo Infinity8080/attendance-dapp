@@ -94,8 +94,8 @@ Every write answers with a toast, so the pages stay quiet and the result is alwa
    approval on its own and opens the record with the counts, the subject breakdown, and the
    class list.
 4. **A teacher marks the class.** Switch to account 1. Open `/teacher`. Open a class for
-   today, slot 1. Its sheet opens right away. Press `P` or `A` for each student, then press
-   **Save the class**.
+   today, morning session. Its sheet opens right away, with everyone already present. Press
+   `A` for who is away, then press **Save the class**.
 5. **A correction keeps both values.** Change one mark and save again. On `/student`, tap
    that class row. The history shows both entries with the time and the account behind each.
 6. **A locked class stops new marks.** Press **Lock class** on the teacher page. A further
@@ -139,7 +139,7 @@ cast send $REGISTRY "addTeacher(address)" 0xTeacherWallet \
 | --- | --- |
 | `RegistrationRequest` | `name`, `rollNo`, `requestedAt`, `status` (none, pending, approved, rejected) |
 | `Student` | `name`, `rollNo`, `registered`, `active`, `presentCount`, `markedCount` |
-| `Session` | `subject`, `date` (UTC midnight), `slot`, `teacher`, `createdAt`, `open`, `presentCount`, `absentCount` |
+| `Session` | `subject`, `date` (UTC midnight), `slot`, `teacher`, `createdAt`, `open`, `presentCount`, `absentCount`. The contract keeps a slot number; the pages show it as a named session: morning, midday, afternoon or evening. |
 | `Mark` | `present`, `timestamp`, `markedBy` |
 
 ### Why the teacher writes, not the student

@@ -219,7 +219,7 @@ export default async function HomePage() {
       <section className="page pb-16">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Students enrolled" value={ledger.students} hint="wallets the office approved" />
-          <Stat label="Classes recorded" value={ledger.sessions.length} hint="subject · date · slot" />
+          <Stat label="Classes recorded" value={ledger.sessions.length} hint="subject · date · session" />
           <Stat
             label="Marks written"
             value={ledger.totals.marks}

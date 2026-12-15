@@ -335,7 +335,7 @@ function StudentRecord({ identity }: { identity: Identity }) {
                   <tr className="border-b border-border">
                     <Th>Date</Th>
                     <Th>Subject</Th>
-                    <Th>Slot</Th>
+                    <Th>Session</Th>
                     <Th>Mark</Th>
                     <Th className="text-right">History</Th>
                   </tr>

@@ -27,8 +27,17 @@ export function formatClock(unix: number | bigint): string {
   return `${String(date.getUTCHours()).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")}`;
 }
 
+/** Named sessions replace raw slot numbers in the interface. */
+const SESSION_NAMES: Record<number, string> = {
+  1: "Morning session",
+  2: "Midday session",
+  3: "Afternoon session",
+  4: "Evening session",
+};
+
+/** Turns the contract's slot number into the name the pages show. */
 export function formatSlot(slot: number): string {
-  return `Slot ${String(slot).padStart(2, "0")}`;
+  return SESSION_NAMES[slot] ?? `Session ${slot}`;
 }
 
 export function percentOf(present: number, marked: number): number {
@@ -64,6 +73,9 @@ export function describeError(error: unknown): string | null {
   if (/user rejected|user denied/i.test(line)) return "You cancelled the request in your wallet.";
   if (/chain mismatch|does not match/i.test(line)) {
     return "Your wallet is on the wrong network. Switch it to the local chain (31337).";
+  }
+  if (/DuplicateSession/i.test(line)) {
+    return "That session is already open for that day. Pick a different session.";
   }
   if (/does not exist|not a valid address|no contract/i.test(line)) {
     return "The contract is not on the chain. Run make demo again, then reload this page.";

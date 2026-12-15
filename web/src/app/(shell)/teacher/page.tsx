@@ -166,12 +166,12 @@ function OpenSessionForm({ subjects }: { subjects: string[] }) {
         />
 
         <select
-          aria-label="Slot"
+          aria-label="Session"
           className={inputClass}
           value={slot}
           onChange={(event) => setSlot(event.target.value)}
         >
-          {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
+          {Array.from({ length: 4 }, (_, index) => index + 1).map((value) => (
             <option key={value} value={value}>
               {formatSlot(value)}
             </option>
