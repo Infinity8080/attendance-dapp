@@ -38,7 +38,7 @@ export function StaticFrame({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="rounded-full px-3.5 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-white/70 hover:text-foreground"
+                  className="nav-link"
                 >
                   {link.label}
                 </Link>
