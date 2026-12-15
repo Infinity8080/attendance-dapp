@@ -9,7 +9,7 @@ import Stepper, { Step } from "@/components/reactbits/stepper";
 import { RoleCards } from "@/components/role-cards";
 import { StaticFrame } from "@/components/static-frame";
 import { Button } from "@/components/ui/button";
-import { Meter, Pill, SectionTitle, Stat } from "@/components/kit";
+import { Meter, Pill, Stat } from "@/components/kit";
 import { formatDate, formatSlot, formatWeekday } from "@/lib/format";
 import { readLedger } from "@/lib/ledger";
 
@@ -230,8 +230,6 @@ export default async function HomePage() {
       </section>
 
       <section id="how" className="page scroll-mt-24 pb-16">
-        <SectionTitle aside="pick a step">How it works</SectionTitle>
-
         <Stepper
           orientation="vertical"
           theme="light"
@@ -267,9 +265,6 @@ export default async function HomePage() {
       </section>
 
       <section className="page pb-20">
-        <SectionTitle aside="each page checks the account after you connect">
-          Pick your side
-        </SectionTitle>
         <RoleCards />
       </section>
     </StaticFrame>
