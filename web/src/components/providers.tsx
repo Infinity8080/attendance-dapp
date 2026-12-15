@@ -39,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           })}
         >
           {children}
-          <Toaster position="top-center" theme="light" />
+          <Toaster position="top-center" offset={76} theme="light" />
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
