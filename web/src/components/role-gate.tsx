@@ -2,13 +2,40 @@
 
 import Link from "next/link";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
+
+import { Button } from "@/components/ui/button";
 import { useIdentity } from "@/lib/role";
-import { Panel } from "./ui";
+
+/** Asks for a wallet and nothing else. */
+export function ConnectGate({
+  title = "Connect your wallet",
+  body = "Your wallet is your name here. There is no password and no email.",
+}: {
+  title?: string;
+  body?: string;
+}) {
+  const { openConnectModal } = useConnectModal();
+
+  return (
+    <div className="soft-card mx-auto max-w-[520px] p-10 text-center">
+      <span className="mx-auto block h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-black/10" />
+      <h1 className="display mt-5 text-[32px] leading-tight">{title}</h1>
+      <p className="mx-auto mt-3 max-w-[360px] text-[13px] leading-relaxed text-muted-foreground">
+        {body}
+      </p>
+      <Button className="mt-6 rounded-full px-5" onClick={openConnectModal}>
+        Connect wallet
+      </Button>
+      <p className="mt-4 text-[11px] text-muted-foreground">
+        Use an account from the demo list in the readme.
+      </p>
+    </div>
+  );
+}
 
 const needLabel = {
-  admin: "administrator",
+  admin: "office",
   teacher: "teacher",
-  student: "registered student",
 } as const;
 
 /** Blocks a page until the connected wallet holds the required role. */
@@ -19,49 +46,40 @@ export function RoleGate({
   need: keyof typeof needLabel;
   children: React.ReactNode;
 }) {
-  const { openConnectModal } = useConnectModal();
   const identity = useIdentity();
 
   if (!identity.isConnected) {
-    return (
-      <Panel className="p-10 text-center">
-        <div className="mx-auto max-w-[440px]">
-          <div className="rule-label">Wallet required</div>
-          <h2 className="mt-3 font-display text-[32px] leading-none">Connect to prove who you are</h2>
-          <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
-            The register reads your role from the contract. There is no password and no email. The
-            wallet address is the identity.
-          </p>
-          <button type="button" className="btn mt-7" onClick={openConnectModal}>
-            Connect wallet
-          </button>
-        </div>
-      </Panel>
-    );
+    return <ConnectGate />;
   }
 
-  const allowed =
-    need === "admin" ? identity.isAdmin : need === "teacher" ? identity.isTeacher : identity.isStudent;
+  if (identity.isLoading) {
+    return <div className="soft-card mx-auto max-w-[560px] h-56 animate-pulse" />;
+  }
+
+  const allowed = need === "admin" ? identity.isAdmin : identity.isTeacher;
 
   if (!allowed) {
     return (
-      <Panel className="p-10">
-        <div className="mx-auto max-w-[520px]">
-          <div className="inline-block rotate-[-2deg] border-2 border-stamp/60 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.24em] text-stamp">
-            Not on the list
-          </div>
-          <h2 className="mt-6 font-display text-[32px] leading-tight">
-            This wallet is not a {needLabel[need]}.
-          </h2>
-          <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
-            Switch to another account in your wallet, or ask an administrator to appoint this
-            address. The contract rejected the read, so the page stays closed.
-          </p>
-          <Link href="/" className="btn btn-ghost mt-7">
-            Back to the ledger
-          </Link>
+      <div className="soft-card mx-auto max-w-[560px] p-10">
+        <span className="inline-flex items-center rounded-full bg-[hsl(3_100%_71%_/_0.24)] px-3 py-1 text-[11px] font-medium text-[hsl(3_66%_42%)]">
+          Wrong account
+        </span>
+        <h1 className="display mt-5 text-[32px] leading-tight">
+          This wallet is not a {needLabel[need]} account.
+        </h1>
+        <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+          Switch to the {needLabel[need]} account in your wallet. The page reads the role from
+          the register, so it opens only for a wallet that holds it.
+        </p>
+        <div className="mt-6 flex gap-2">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href="/">Back to the start</Link>
+          </Button>
+          <Button asChild className="rounded-full">
+            <Link href="/student">Go to my record</Link>
+          </Button>
         </div>
-      </Panel>
+      </div>
     );
   }
 

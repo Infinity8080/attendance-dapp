@@ -482,6 +482,198 @@ contract AttendanceRegistryTest is Test {
     }
 
     // ------------------------------------------------------------------
+    // Self registration
+    // ------------------------------------------------------------------
+
+    function testStudentCanRequestRegistration() public {
+        address carol = makeAddr("carol");
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit AttendanceRegistry.RegistrationRequested(carol, "Carol Rao", "BCS21-003");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        AttendanceRegistry.RegistrationRequest memory request = registry.getRequest(carol);
+        assertEq(request.name, "Carol Rao");
+        assertEq(request.rollNo, "BCS21-003");
+        assertEq(uint8(request.status), uint8(AttendanceRegistry.RequestStatus.Pending));
+        assertEq(registry.pendingRequestCount(), 1);
+    }
+
+    function testRegistrationRequestDoesNotEnrol() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        // The wallet can ask, but it cannot read a student record yet.
+        assertFalse(registry.getStudent(carol).registered);
+        assertEq(registry.studentCount(), 2);
+    }
+
+    function testAdminApprovesRequest() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit AttendanceRegistry.RegistrationApproved(carol);
+
+        vm.prank(admin);
+        registry.approveRegistration(carol);
+
+        AttendanceRegistry.Student memory student = registry.getStudent(carol);
+        assertTrue(student.registered);
+        assertTrue(student.active);
+        assertEq(student.name, "Carol Rao");
+        assertEq(student.rollNo, "BCS21-003");
+        assertEq(registry.studentCount(), 3);
+        assertEq(registry.pendingRequestCount(), 0);
+        assertEq(
+            uint8(registry.getRequest(carol).status),
+            uint8(AttendanceRegistry.RequestStatus.Approved)
+        );
+    }
+
+    function testAdminRejectsRequest() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        vm.prank(admin);
+        registry.rejectRegistration(carol);
+
+        assertFalse(registry.getStudent(carol).registered);
+        assertEq(registry.pendingRequestCount(), 0);
+        assertEq(
+            uint8(registry.getRequest(carol).status),
+            uint8(AttendanceRegistry.RequestStatus.Rejected)
+        );
+    }
+
+    function testRejectedStudentCanAskAgain() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "WRONG");
+
+        vm.prank(admin);
+        registry.rejectRegistration(carol);
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+        assertEq(registry.pendingRequestCount(), 1);
+
+        vm.prank(admin);
+        registry.approveRegistration(carol);
+        assertEq(registry.getStudent(carol).rollNo, "BCS21-003");
+    }
+
+    function testRegisteredStudentCannotAskAgain() public {
+        vm.expectRevert(AttendanceRegistry.AlreadyRegistered.selector);
+        vm.prank(alice);
+        registry.requestRegistration("Alice Kumar", "BCS21-001");
+    }
+
+    function testDoubleRequestIsRejected() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        vm.expectRevert(AttendanceRegistry.AlreadyPending.selector);
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+    }
+
+    function testEmptyRequestIsRejected() public {
+        address carol = makeAddr("carol");
+
+        vm.expectRevert(AttendanceRegistry.EmptyField.selector);
+        vm.prank(carol);
+        registry.requestRegistration("", "BCS21-003");
+    }
+
+    function testOnlyAdminCanApprove() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IAccessControl.AccessControlUnauthorizedAccount.selector,
+                teacher,
+                registry.ADMIN_ROLE()
+            )
+        );
+        vm.prank(teacher);
+        registry.approveRegistration(carol);
+    }
+
+    function testApproveWithoutRequestReverts() public {
+        vm.expectRevert(AttendanceRegistry.NoPendingRequest.selector);
+        vm.prank(admin);
+        registry.approveRegistration(makeAddr("ghost"));
+    }
+
+    function testAdminDirectAddClearsPendingRequest() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+
+        vm.prank(admin);
+        registry.registerStudent(carol, "Carol Rao", "BCS21-003");
+
+        assertEq(registry.pendingRequestCount(), 0);
+        assertTrue(registry.getStudent(carol).registered);
+    }
+
+    function testPendingListKeepsOrderAfterRemoval() public {
+        address carol = makeAddr("carol");
+        address dave = makeAddr("dave");
+        address erin = makeAddr("erin");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "C-1");
+        vm.prank(dave);
+        registry.requestRegistration("Dave Nair", "D-1");
+        vm.prank(erin);
+        registry.requestRegistration("Erin Das", "E-1");
+
+        vm.prank(admin);
+        registry.rejectRegistration(dave);
+
+        (address[] memory wallets,) = registry.getPendingRequests();
+        assertEq(wallets.length, 2);
+        assertEq(wallets[0], carol);
+        assertEq(wallets[1], erin);
+    }
+
+    function testApprovedStudentCanBeMarked() public {
+        address carol = makeAddr("carol");
+
+        vm.prank(carol);
+        registry.requestRegistration("Carol Rao", "BCS21-003");
+        vm.prank(admin);
+        registry.approveRegistration(carol);
+
+        uint256 sessionId = _openSession(SUBJECT, 1);
+
+        address[] memory present = new address[](1);
+        present[0] = carol;
+
+        vm.prank(teacher);
+        registry.markBatch(sessionId, present, new address[](0));
+
+        assertEq(registry.getStudent(carol).presentCount, 1);
+    }
+
+    // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
     function _openSession(string memory subject, uint8 slot) internal returns (uint256) {

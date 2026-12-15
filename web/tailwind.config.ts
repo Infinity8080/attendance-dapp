@@ -1,55 +1,82 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 const config = {
+  darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        paper: {
-          DEFAULT: "#f2eee3",
-          deep: "#e7e0cf",
-          card: "#faf7ee",
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
         },
-        ink: {
-          DEFAULT: "#16181d",
-          soft: "#4a4f58",
-          faint: "#8b8f93",
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
         },
-        stamp: "#b23a2e",
-        ledger: "#2f6b4f",
-        ochre: "#9a7a2c",
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        lime: "hsl(var(--lime))",
+        coral: "hsl(var(--coral))",
+        amber: "hsl(var(--amber))",
       },
-      borderColor: {
-        rule: "rgba(22, 24, 29, 0.14)",
-        strong: "rgba(22, 24, 29, 0.55)",
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 4px)",
+        sm: "calc(var(--radius) - 8px)",
+        xl: "calc(var(--radius) + 6px)",
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      boxShadow: {
-        press: "4px 4px 0 0 rgba(22, 24, 29, 0.92)",
-        small: "2px 2px 0 0 rgba(22, 24, 29, 0.92)",
-      },
       keyframes: {
-        rise: {
-          "0%": { opacity: "0", transform: "translateY(12px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
-        stampIn: {
-          "0%": { opacity: "0", transform: "scale(1.5) rotate(-10deg)" },
-          "55%": { opacity: "1" },
-          "100%": { opacity: "1", transform: "scale(1) rotate(-2deg)" },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        rise: {
+          from: { opacity: "0", transform: "translateY(10px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
-        rise: "rise 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both",
-        stamp: "stampIn 560ms cubic-bezier(0.2, 0.7, 0.3, 1) both",
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+        rise: "rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both",
       },
     },
   },
-  plugins: [],
+  plugins: [animate],
 } satisfies Config;
 
 export default config;

@@ -1,16 +1,16 @@
 # Attendance Ledger
 
-A blockchain attendance register for a college. An admin enrols students and appoints
-teachers. A teacher opens a class session and signs the whole class in one transaction.
-A student reads the record and sees every correction that ever touched it.
+A class register for a college. A student signs up with their own wallet. The office
+approves the request. A teacher marks the whole room in one go. Every correction stays on
+the record with the time and the account that made it.
 
-The chain is a local Foundry (Anvil) node. No testnet and no funds are needed.
+The chain runs on your computer as a local Foundry node. No testnet and no funds are needed.
 
 | Layer | Choice |
 | --- | --- |
 | Contracts | Solidity 0.8.28, Foundry 1.5, OpenZeppelin AccessControl |
 | Chain | Anvil, chain id 31337 |
-| Frontend | Next.js 15 App Router, React 19, TypeScript, Tailwind |
+| Frontend | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui |
 | Wallet | RainbowKit 2 over wagmi 2 and viem 2 |
 | Data | On chain only. No database. |
 
@@ -26,24 +26,22 @@ cd attendance-dapp
 make install
 ```
 
-Then use three terminals, or two if you background the node.
+Then use two terminals.
 
 ```bash
 # terminal 1 - the chain
 make chain
 
-# terminal 2 - deploy the contract and write demo data
+# terminal 2 - deploy, seed, then start the app
 make demo
-
-# terminal 2 - the web app
 make dev
 ```
 
 Open <http://localhost:3000>.
 
-`make demo` deploys a fresh contract, seeds it, and copies the address into
-`web/src/lib/deployment.json`. Run it again after every Anvil restart, because Anvil
-keeps its state in memory only.
+`make demo` deploys a fresh contract, writes the demo data, and copies the address into
+`web/src/lib/deployment.json`. Run it again after every Anvil restart, because Anvil keeps
+its state in memory only.
 
 `make install` also runs `git submodule update --init`. Run that command by hand if the
 submodule folders are empty. The contracts need `forge-std` and `openzeppelin-contracts`
@@ -57,7 +55,7 @@ Anvil prints ten funded accounts. The seed script uses them like this.
 
 | # | Role | Address | Private key |
 | --- | --- | --- | --- |
-| 0 | Admin | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80` |
+| 0 | Office | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80` |
 | 1 | Teacher | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | `0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d` |
 | 2 | Teacher | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | `0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a` |
 | 3 | Student | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | `0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6` |
@@ -66,7 +64,13 @@ Anvil prints ten funded accounts. The seed script uses them like this.
 | 6 | Student | `0x976EA74026E726554dB657fA54763abd0C3a0aa9` | `0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e` |
 | 7 | Student | `0x14dC79964da2C08b23698B3D3cc7Ca32193d9955` | `0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356` |
 | 8 | Student | `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f` | `0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97` |
-| 9 | Student | `0xa0Ee7A142d267C1f36714E4a8F75612F20a79720` | `0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6` |
+| 9 | Free | `0xa0Ee7A142d267C1f36714E4a8F75612F20a79720` | `0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6` |
+
+Accounts 3 to 8 are enrolled at seed time. Account 9 is left free on purpose: use it to run
+the sign-up path from start to finish.
+
+The seed script also leaves one request waiting from the wallet
+`0x6E9972213BF459853FA33E28Ab7219e9157C8d02`, so the office page has work to show.
 
 These keys are public test keys. Never use them on a real network.
 
@@ -80,15 +84,19 @@ These keys are public test keys. Never use them on a real network.
 
 ## Walkthrough for the review
 
-1. **Admin.** Connect account 0. Open `/admin`. Register a new student, or appoint a teacher.
-2. **Teacher.** Switch to account 1. Open `/teacher`. Create a session for today, slot 1.
-3. **Mark.** Select the session. The sheet lists every enrolled student. Press `P` or `A`, then
-   press **Save register**. One transaction writes the whole class.
-4. **Correct.** Change one mark. Press **Save register** again. Open `/student` as account 3 and
-   expand that row. The trail shows both values with the time and the wallet that wrote each one.
-5. **Lock.** Press **Lock session** on the teacher page. Every further write now reverts with
-   `SessionLocked`.
-6. **Gate.** Open `/admin` as a student. The contract refuses the role and the page stays closed.
+1. **A student signs up.** Import account 9 into the wallet (the free one). Open `/student`.
+   Type a name and a roll number. Press **Send request**. The page shows the request waiting.
+2. **The office approves.** Switch to account 0. Open `/admin`. The request sits at the top
+   under *Sign-up requests*. Press **Approve**.
+3. **The student sees the record.** Switch back to account 9. Reload `/student`. The record
+   opens with the counts, the subject breakdown, and the class list.
+4. **A teacher marks the class.** Switch to account 1. Open `/teacher`. Open a class for
+   today, slot 1. Press `P` or `A` for each student, then press **Save the class**.
+5. **A correction keeps both values.** Change one mark and save again. On `/student`, tap
+   that class row. The history shows both entries with the time and the account behind each.
+6. **A locked class stops new marks.** Press **Lock class** on the teacher page. A further
+   save is refused.
+7. **A wrong account gets nothing.** Open `/admin` as a student wallet. The page stays closed.
 
 ---
 
@@ -98,14 +106,26 @@ These keys are public test keys. Never use them on a real network.
 
 ### Roles
 
-- `ADMIN_ROLE` enrols students, appoints teachers, and can unlock any session.
-- `TEACHER_ROLE` opens sessions and writes attendance.
+- `ADMIN_ROLE` approves sign-ups, enrols students by hand, and appoints teachers.
+- `TEACHER_ROLE` opens classes and writes attendance.
 - The deployer receives both the default admin role and `ADMIN_ROLE`.
+
+### Sign-up path
+
+| Step | Who calls it | What happens |
+| --- | --- | --- |
+| `requestRegistration(name, rollNo)` | the student wallet | stores a pending request. No student record is made. |
+| `approveRegistration(wallet)` | the office | makes the student record from the stored name and roll number |
+| `rejectRegistration(wallet)` | the office | marks the request rejected. The student may ask again. |
+
+`registerStudent(wallet, name, rollNo)` still exists for the case where a student cannot
+connect. It closes any open request from the same wallet.
 
 ### Data
 
 | Struct | Fields |
 | --- | --- |
+| `RegistrationRequest` | `name`, `rollNo`, `requestedAt`, `status` (none, pending, approved, rejected) |
 | `Student` | `name`, `rollNo`, `registered`, `active`, `presentCount`, `markedCount` |
 | `Session` | `subject`, `date` (UTC midnight), `slot`, `teacher`, `createdAt`, `open`, `presentCount`, `absentCount` |
 | `Mark` | `present`, `timestamp`, `markedBy` |
@@ -121,14 +141,15 @@ submission permanent and auditable, which is what the register needs.
 
 ### Corrections
 
-`markBatch` never deletes. A write appends a `Mark` to the student's trail for that session.
+`markBatch` never deletes. A write appends a `Mark` to the student's history for that class.
 `getMark` reads the last entry. `getTrail` returns every entry, in order. Counts move only
 when a value actually changes, so the totals stay correct after any number of edits.
 
 ### Errors
 
-`EmptyField`, `AlreadyRegistered`, `StudentNotRegistered`, `UnknownSession`,
-`DuplicateSession`, `SessionLocked`, `NotSessionOwner`, `SameValue`, `InvalidRange`.
+`EmptyField`, `AlreadyRegistered`, `AlreadyPending`, `NoPendingRequest`,
+`StudentNotRegistered`, `UnknownSession`, `DuplicateSession`, `SessionLocked`,
+`NotSessionOwner`, `SameValue`, `InvalidRange`.
 
 ---
 
@@ -138,8 +159,9 @@ when a value actually changes, so the totals stay correct after any number of ed
 make test
 ```
 
-35 tests cover role checks, enrolment, duplicate sessions, locking, batch writes, edits that
-keep history, and count integrity after many corrections.
+48 tests cover roles, sign-up and approval, duplicate requests, enrolment, duplicate
+classes, locking, batch writes, corrections that keep history, and count integrity after
+many edits.
 
 ```bash
 cd contracts && forge test -vv --gas-report
@@ -147,15 +169,20 @@ cd contracts && forge test -vv --gas-report
 
 ---
 
-## Public API
+## Pages
 
-The landing page renders on the server. It reads the chain directly and needs no wallet.
+| Route | Who | What it does |
+| --- | --- | --- |
+| `/` | anyone | the public view of the register, no wallet needed |
+| `/admin` | office | sign-up requests, students, teachers |
+| `/teacher` | teacher | open a class, mark the room, lock the class |
+| `/student` | student | sign up, then read the record and its history |
 
-```
-GET /api/ledger
-```
+The public page renders on the server and reads the chain directly. The three account pages
+load the wallet library, because they sign transactions.
 
-Returns the student count, every session, and the totals. A 503 status means the node is down.
+`GET /api/ledger` returns the same public numbers as JSON. A 503 status means the node is
+down.
 
 ---
 
@@ -170,12 +197,12 @@ Returns the student count, every session, and the totals. A 503 status means the
 │   ├── script/Seed.s.sol          # deploy + demo data
 │   └── deployments/31337.json     # written by the scripts
 ├── web/
-│   └── src/
-│       ├── app/page.tsx           # server component, no wallet
-│       ├── app/(shell)/           # routes that load wagmi + RainbowKit
-│       ├── app/api/ledger/        # public read route
-│       ├── components/
-│       └── lib/                   # contract target, hooks, ABI
+│   ├── src/app/page.tsx           # public page, no wallet code
+│   ├── src/app/(shell)/           # routes that load wagmi + RainbowKit
+│   ├── src/app/api/ledger/        # JSON view of the register
+│   ├── src/components/ui/         # shadcn/ui primitives
+│   ├── src/components/kit.tsx     # page headers, stats, pills, meters
+│   └── src/lib/                   # contract target, hooks, ABI
 └── scripts/sync.mjs               # copies ABI and address into the web app
 ```
 
@@ -226,7 +253,7 @@ Other tasks:
 (cd contracts && forge build)         # compile only
 node scripts/sync.mjs                 # re-copy ABI and address
 (cd contracts && forge clean)         # remove build output
-rm -rf web/.next                      # remove the Next.js build cache
+rm -rf web/.next web/.next-dev        # remove the Next.js caches
 ```
 
 To deploy an empty contract instead of the demo data, use `script/Deploy.s.sol:Deploy`
@@ -240,25 +267,30 @@ export PATH="$PATH:$HOME/.config/.foundry/bin"
 
 ---
 
+## Speed notes
+
+- The dev server runs Turbopack and writes to `web/.next-dev`. A production build writes to
+  `web/.next`, so the two never overwrite each other.
+- No page polls on a timer. A confirmed transaction clears the query cache, and the pages
+  read once after that.
+- Only the public page renders on the server. It ships no wallet code.
+
+---
+
 ## Troubleshooting
 
-**The page shows zeros and "the local chain did not answer".**
-Anvil is not running. Start `make chain`, then `make demo`.
+**The page shows zeros.** Anvil is not running. Start `make chain`, then `make demo`.
 
-**The wallet shows "Switch network".**
-MetaMask is on another chain. Switch to chain 31337.
+**The wallet shows "Switch network".** MetaMask is on another chain. Switch to chain 31337.
 
-**Every write reverts with an unknown account or a stale address.**
-Anvil restarted, so the old contract is gone. Run `make demo` again.
+**Every write fails with an unknown account or a stale address.** Anvil restarted, so the
+old contract is gone. Run `make demo` again.
 
-**`Port 8545 is already in use`.**
-An older Anvil is still running. Stop it, or run `make chain` on another port and start the
-web app with `LEDGER_RPC_URL` pointed at it.
+**`Port 8545 is already in use`.** An older Anvil is still running. Stop it, or start the
+node on another port and set `LEDGER_RPC_URL`.
 
-**The build fails with `ENOENT ... routes-manifest.json`.**
-A dev server and a production build wrote to `.next` at the same time. Stop the dev server
-before `pnpm build`.
+**A student cannot sign up.** The wallet needs gas. Use one of the Anvil accounts, which
+arrive funded.
 
-**The dev server prints warnings about `pino-pretty` or `@react-native-async-storage`.**
-These are optional imports inside the MetaMask and WalletConnect SDKs. The production build
-stubs them. They do not affect behaviour.
+**The build fails with `ENOENT ... routes-manifest.json`.** An older dev server and a build
+wrote to the same folder. Pull the current version: the two now use separate folders.

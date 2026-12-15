@@ -35,3 +35,18 @@ export type MarkRecord = {
   timestamp: bigint;
   markedBy: `0x${string}`;
 };
+
+/** 0 none, 1 pending, 2 approved, 3 rejected. */
+export type RegistrationRequestRecord = {
+  name: string;
+  rollNo: string;
+  requestedAt: bigint;
+  status: number;
+};
+
+export const REQUEST_STATUS = {
+  none: 0,
+  pending: 1,
+  approved: 2,
+  rejected: 3,
+} as const;

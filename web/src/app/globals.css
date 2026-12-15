@@ -2,129 +2,107 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --ink: #16181d;
-  --paper: #f2eee3;
-  --stamp: #b23a2e;
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-
 @layer base {
+  :root {
+    color-scheme: light;
+
+    /* Warm paper white, near-black ink, soft borders. */
+    --background: 60 40% 98%;
+    --foreground: 0 0% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 12%;
+
+    --primary: 0 0% 12%;
+    --primary-foreground: 60 40% 98%;
+
+    --secondary: 45 24% 95%;
+    --secondary-foreground: 0 0% 12%;
+
+    --muted: 45 20% 94%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 68 71% 57%;
+    --accent-foreground: 0 0% 12%;
+
+    --destructive: 3 100% 71%;
+    --destructive-foreground: 0 0% 12%;
+
+    --border: 40 14% 89%;
+    --input: 40 14% 87%;
+    --ring: 0 0% 12%;
+
+    --radius: 0.9rem;
+
+    /* Brand accents, used for states rather than decoration. */
+    --lime: 68 71% 57%;
+    --coral: 3 100% 71%;
+    --amber: 41 99% 59%;
+
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  * {
+    @apply border-border;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--paper);
-    color: var(--ink);
+    @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Paper grain. Keeps the flat colour from looking like a plain div. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: 0.45;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
-  }
-
   ::selection {
-    background: var(--stamp);
-    color: var(--paper);
+    background: hsl(var(--lime));
+    color: hsl(var(--foreground));
   }
 
   :focus-visible {
-    outline: 2px solid var(--stamp);
-    outline-offset: 3px;
-  }
-
-  input,
-  select,
-  textarea,
-  button {
-    font: inherit;
-    color: inherit;
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 2px;
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: pointer;
   }
 }
 
 @layer components {
-  .ledger-lines {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 43px,
-      rgba(22, 24, 29, 0.05) 43px,
-      rgba(22, 24, 29, 0.05) 44px
-    );
+  .page {
+    @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8;
   }
 
-  .rule-label {
-    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-ink-faint;
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground;
   }
 
-  .stamp {
-    @apply inline-flex items-center gap-1.5 border px-2 py-[3px] font-mono text-[10px] uppercase tracking-[0.16em];
+  .display {
+    @apply font-display tracking-[-0.015em];
   }
 
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 border border-ink bg-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper transition-all duration-150;
-    box-shadow: 2px 2px 0 0 rgba(22, 24, 29, 0.55);
+  .mono {
+    @apply font-mono text-[11px] tracking-tight;
   }
 
-  .btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 rgba(22, 24, 29, 0.9);
+  .soft-card {
+    @apply rounded-2xl border border-border bg-card;
+    box-shadow:
+      0 1px 2px hsl(0 0% 12% / 0.04),
+      0 12px 32px -20px hsl(0 0% 12% / 0.18);
   }
 
-  .btn:active:not(:disabled) {
-    transform: translate(1px, 1px);
-    box-shadow: none;
-  }
-
-  .btn:disabled {
-    @apply cursor-not-allowed opacity-40;
-  }
-
-  .btn-ghost {
-    @apply bg-transparent text-ink;
-  }
-
-  .btn-ghost:hover:not(:disabled) {
-    @apply bg-ink text-paper;
-  }
-
-  .field {
-    @apply w-full border border-ink/25 bg-paper-card px-3 py-2.5 font-mono text-[13px] transition-colors;
-  }
-
-  .field:focus {
-    @apply border-ink;
-  }
-
-  .sheet {
-    @apply border border-ink/15 bg-paper-card;
-    box-shadow: 4px 4px 0 0 rgba(22, 24, 29, 0.9);
-  }
-
-  .tick-row {
-    @apply grid items-center gap-3 border-b border-ink/10 px-4 py-3 transition-colors;
-  }
-
-  .tick-row:hover {
-    @apply bg-paper-deep/60;
+  .hairline {
+    @apply h-px w-full bg-border;
   }
 }
 
@@ -139,7 +117,9 @@
   }
 }
 
-/* RainbowKit modal, reshaped to sit on the paper theme. */
-[data-rk] .iekbcc0 {
-  border-radius: 0 !important;
+/* RainbowKit modal, aligned with the rounded light theme. */
+[data-rk] {
+  --rk-radii-modal: 20px;
+  --rk-radii-modalMobile: 20px;
+  --rk-fonts-body: var(--font-sans);
 }

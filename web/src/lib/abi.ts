@@ -59,6 +59,19 @@ export const attendanceAbi = [
   },
   {
     "type": "function",
+    "name": "approveRegistration",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "getMark",
     "inputs": [
       {
@@ -82,6 +95,87 @@ export const attendanceAbi = [
         "name": "present",
         "type": "bool",
         "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getPendingRequests",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "wallets",
+        "type": "address[]",
+        "internalType": "address[]"
+      },
+      {
+        "name": "requests",
+        "type": "tuple[]",
+        "internalType": "struct AttendanceRegistry.RegistrationRequest[]",
+        "components": [
+          {
+            "name": "name",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "rollNo",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "requestedAt",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "status",
+            "type": "uint8",
+            "internalType": "enum AttendanceRegistry.RequestStatus"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getRequest",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct AttendanceRegistry.RegistrationRequest",
+        "components": [
+          {
+            "name": "name",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "rollNo",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "requestedAt",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "status",
+            "type": "uint8",
+            "internalType": "enum AttendanceRegistry.RequestStatus"
+          }
+        ]
       }
     ],
     "stateMutability": "view"
@@ -578,6 +672,19 @@ export const attendanceAbi = [
   },
   {
     "type": "function",
+    "name": "pendingRequestCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "registerStudent",
     "inputs": [
       {
@@ -624,6 +731,19 @@ export const attendanceAbi = [
   },
   {
     "type": "function",
+    "name": "rejectRegistration",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "removeTeacher",
     "inputs": [
       {
@@ -648,6 +768,24 @@ export const attendanceAbi = [
         "name": "callerConfirmation",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "requestRegistration",
+    "inputs": [
+      {
+        "name": "name",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "rollNo",
+        "type": "string",
+        "internalType": "string"
       }
     ],
     "outputs": [],
@@ -870,6 +1008,57 @@ export const attendanceAbi = [
         "type": "address",
         "indexed": true,
         "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RegistrationApproved",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RegistrationRejected",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RegistrationRequested",
+    "inputs": [
+      {
+        "name": "student",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "rollNo",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
       }
     ],
     "anonymous": false
@@ -1123,6 +1312,11 @@ export const attendanceAbi = [
   },
   {
     "type": "error",
+    "name": "AlreadyPending",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "AlreadyRegistered",
     "inputs": []
   },
@@ -1139,6 +1333,11 @@ export const attendanceAbi = [
   {
     "type": "error",
     "name": "InvalidRange",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoPendingRequest",
     "inputs": []
   },
   {

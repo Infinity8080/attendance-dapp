@@ -1,7 +1,9 @@
 import Link from "next/link";
+
 import { RoleCards } from "@/components/role-cards";
 import { StaticFrame } from "@/components/static-frame";
-import { Meter, SectionLabel, Stat } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Meter, Pill, SectionTitle, Stat } from "@/components/kit";
 import { formatDate, formatSlot, formatWeekday } from "@/lib/format";
 import { readLedger } from "@/lib/ledger";
 
@@ -10,146 +12,177 @@ export const dynamic = "force-dynamic";
 const steps = [
   {
     index: "01",
-    title: "The admin writes the roster",
-    body: "Only an admin wallet can enrol a student or appoint a teacher. The contract stores the roll number next to the wallet address.",
+    title: "A student signs up",
+    body: "They open the student page, connect a wallet, and send their name and roll number. Nothing joins the class list yet.",
   },
   {
     index: "02",
-    title: "A teacher signs the class",
-    body: "One transaction saves the whole class. No student wallet touches the write path, so presence cannot be forged from a browser.",
+    title: "The office says yes",
+    body: "The office account sees the request and approves it. Only then does that wallet become a student in the register.",
   },
   {
     index: "03",
-    title: "The trail keeps every edit",
-    body: "A correction does not erase the old value. The contract appends a new mark with the time and the wallet that made it.",
+    title: "A teacher marks the class",
+    body: "The teacher picks the subject, the date and the slot, taps present or absent for each student, then saves once.",
+  },
+  {
+    index: "04",
+    title: "The record keeps every change",
+    body: "A correction adds a new line instead of erasing the old one. The time and the account stay attached to both.",
   },
 ];
 
 export default async function HomePage() {
   const ledger = await readLedger();
-  const latest = ledger.sessions.slice(0, 4);
+  const sheet = ledger.sheet;
+  const present = sheet?.rows.filter((row) => row.present).length ?? 0;
 
   return (
     <StaticFrame blockNumber={ledger.blockNumber} online={ledger.online}>
-      <section className="ledger-lines relative animate-rise border border-ink/15 bg-paper-card/50 px-7 py-12 sm:px-10">
-        <div className="absolute right-8 top-8 hidden rotate-[-3deg] border-2 border-stamp/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-stamp/80 lg:block">
-          Verified on chain
-        </div>
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] opacity-70"
+          style={{
+            background:
+              "radial-gradient(60% 60% at 50% 0%, hsl(68 71% 57% / 0.22) 0%, transparent 70%), radial-gradient(40% 40% at 80% 10%, hsl(41 99% 59% / 0.16) 0%, transparent 70%)",
+          }}
+        />
 
-        <p className="rule-label">Register no. 07 · Academic year 2026–27</p>
+        <div className="page pb-14 pt-14 text-center sm:pt-20">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-lime" />
+            Runs on your own computer
+          </span>
 
-        <h1 className="mt-5 max-w-[760px] font-display text-[clamp(40px,6.2vw,70px)] leading-[0.92] tracking-[-0.02em]">
-          Attendance that cannot be <em className="italic">quietly</em> rewritten.
-        </h1>
+          <h1 className="display mx-auto mt-6 max-w-[760px] text-[clamp(38px,6.4vw,68px)] leading-[0.98]">
+            Attendance that keeps <em className="italic">its word</em>.
+          </h1>
 
-        <p className="mt-5 max-w-[540px] text-[15px] leading-relaxed text-ink-soft">
-          A Solidity register on a local Foundry chain. Every session, every student, every
-          correction, with a permanent trail of who changed what and when.
-        </p>
+          <p className="mx-auto mt-5 max-w-[540px] text-[15px] leading-relaxed text-muted-foreground">
+            A student asks to join. The office approves. A teacher marks the room. Every change
+            stays on the record with the time and the account that made it.
+          </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/teacher" className="btn">
-            Open a register
-          </Link>
-          <Link href="/student" className="btn btn-ghost">
-            Check my record
-          </Link>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+            <Button asChild className="h-10 rounded-full px-5 text-[13px]">
+              <Link href="/student">Open the app</Link>
+            </Button>
+            <Button asChild variant="outline" className="h-10 rounded-full px-5 text-[13px]">
+              <Link href="#how">See how it works</Link>
+            </Button>
+          </div>
         </div>
       </section>
 
       {!ledger.online ? (
-        <div className="mt-4 border border-stamp/40 bg-stamp/5 px-4 py-3 font-mono text-[11px] leading-relaxed text-stamp">
-          The local chain did not answer on 127.0.0.1:8545. Start it with <code>make chain</code>,
-          then <code>make demo</code>. The page still works, but every figure reads zero.
-        </div>
-      ) : null}
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Students enrolled" value={ledger.students} hint="admin controlled roster" />
-        <Stat label="Sessions recorded" value={ledger.sessions.length} hint="subject · date · slot" />
-        <Stat
-          label="Attendance marks"
-          value={ledger.totals.marks}
-          hint={`${ledger.totals.present} present · ${ledger.totals.absent} absent`}
-        />
-        <Stat
-          label="Overall presence"
-          value={ledger.totals.presence}
-          unit="%"
-          tone="ledger"
-          hint={<Meter value={ledger.totals.presence} tone="ledger" />}
-        />
-      </div>
-
-      {latest.length > 0 ? (
-        <section className="mt-10">
-          <SectionLabel aside={`block ${ledger.blockNumber.toLocaleString("en-US")}`}>
-            Latest sessions
-          </SectionLabel>
-
-          <div className="grid gap-px overflow-hidden border border-ink/15 bg-ink/15 sm:grid-cols-2 lg:grid-cols-4">
-            {latest.map((session) => (
-              <article key={session.id} className="bg-paper-card p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-[19px] leading-tight">{session.subject}</h3>
-                  <span
-                    className={`stamp shrink-0 ${
-                      session.open ? "border-ledger/40 text-ledger" : "border-ink/20 text-ink-faint"
-                    }`}
-                  >
-                    {session.open ? "open" : "locked"}
-                  </span>
-                </div>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
-                  {formatWeekday(session.date)} {formatDate(session.date)} · {formatSlot(session.slot)}
-                </p>
-                <div className="mt-3 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-soft">
-                  <span>{session.present} present</span>
-                  <span>{session.absent} absent</span>
-                </div>
-              </article>
-            ))}
+        <section className="page pb-10">
+          <div className="mx-auto max-w-[880px] rounded-2xl border border-[hsl(3_100%_71%_/_0.5)] bg-[hsl(3_100%_71%_/_0.08)] px-5 py-4 text-[13px] leading-relaxed text-foreground">
+            The local chain is not answering. Start the node, then load this page again. The
+            numbers below stay at zero until it runs.
           </div>
         </section>
       ) : null}
 
-      <section className="mt-10">
-        <SectionLabel aside="each page checks the role after you connect">Where do you sit?</SectionLabel>
-        <RoleCards />
+      <section className="page pb-16">
+        <div className="soft-card mx-auto max-w-[880px] overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4 py-2.5">
+            <div className="flex items-center gap-1.5" aria-hidden>
+              <span className="h-2 w-2 rounded-full bg-border" />
+              <span className="h-2 w-2 rounded-full bg-border" />
+              <span className="h-2 w-2 rounded-full bg-border" />
+            </div>
+            <span className="text-[11px] text-muted-foreground">Class register</span>
+            <Pill tone="lime">{ledger.online ? "Saved" : "Offline"}</Pill>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="display text-[26px] leading-none">
+                  {sheet?.subject ?? "No class yet"}
+                </h2>
+                <p className="mt-2 text-[12px] text-muted-foreground">
+                  {sheet
+                    ? `${formatWeekday(sheet.date)} ${formatDate(sheet.date)} · ${formatSlot(sheet.slot)} · ${present} of ${sheet.rows.length} present`
+                    : "Open a class from the teacher page to see it here."}
+                </p>
+              </div>
+              <Pill tone={ledger.online ? "neutral" : "coral"}>
+                {ledger.online ? "One save for the whole room" : "Waiting for the node"}
+              </Pill>
+            </div>
+
+            <div className="mt-5 overflow-hidden rounded-xl border border-border">
+              {sheet && sheet.rows.length > 0 ? (
+                sheet.rows.map((row) => (
+                  <div
+                    key={row.rollNo}
+                    className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 last:border-b-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="w-[86px] shrink-0 font-mono text-[11px] text-muted-foreground">
+                        {row.rollNo}
+                      </span>
+                      <span className="truncate text-[13px]">{row.name}</span>
+                    </div>
+                    <Pill tone={row.present ? "lime" : "coral"}>
+                      {row.present ? "Present" : "Absent"}
+                    </Pill>
+                  </div>
+                ))
+              ) : (
+                <div className="px-4 py-10 text-center text-[13px] text-muted-foreground">
+                  The register is empty. Load the demo data to fill it.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section className="mt-10">
-        <SectionLabel aside="three writes, one proof">How the record is kept</SectionLabel>
+      <section className="page pb-16">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Students enrolled" value={ledger.students} hint="wallets the office approved" />
+          <Stat label="Classes recorded" value={ledger.sessions.length} hint="subject · date · slot" />
+          <Stat
+            label="Marks written"
+            value={ledger.totals.marks}
+            hint={`${ledger.totals.present} present · ${ledger.totals.absent} absent`}
+          />
+          <Stat
+            label="Attendance so far"
+            value={ledger.totals.presence}
+            unit="%"
+            tone="lime"
+            hint={<Meter value={ledger.totals.presence} tone="lime" />}
+          />
+        </div>
+      </section>
 
-        <div className="grid gap-px overflow-hidden border border-ink/15 bg-ink/15 md:grid-cols-3">
+      <section id="how" className="page scroll-mt-24 pb-16">
+        <SectionTitle aside="four steps, no paperwork">How it works</SectionTitle>
+
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">
           {steps.map((step) => (
-            <article key={step.index} className="bg-paper-card p-6">
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-[32px] leading-none text-stamp">{step.index}</span>
-                <span className="h-px flex-1 bg-ink/15" />
+            <article key={step.index} className="bg-card p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary font-mono text-[11px]">
+                  {step.index}
+                </span>
+                <h3 className="display text-[21px] leading-none">{step.title}</h3>
               </div>
-              <h3 className="mt-4 font-display text-[22px] leading-tight">{step.title}</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{step.body}</p>
+              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{step.body}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mt-10 border border-ink/15 bg-paper-card p-5">
-        <div className="grid gap-4 font-mono text-[11px] sm:grid-cols-3">
-          <div>
-            <div className="rule-label">Rendered by</div>
-            <div className="mt-1 text-ink-soft">Next.js server component</div>
-          </div>
-          <div>
-            <div className="rule-label">Public feed</div>
-            <div className="mt-1 text-ink-soft">GET /api/ledger</div>
-          </div>
-          <div>
-            <div className="rule-label">Access control</div>
-            <div className="mt-1 text-ink-soft">OpenZeppelin AccessControl</div>
-          </div>
-        </div>
+      <section className="page pb-20">
+        <SectionTitle aside="each page checks the account after you connect">
+          Pick your side
+        </SectionTitle>
+        <RoleCards />
       </section>
     </StaticFrame>
   );

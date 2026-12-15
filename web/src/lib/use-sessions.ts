@@ -13,7 +13,6 @@ export function useSessions() {
   const countQuery = useReadContract({
     ...registry,
     functionName: "sessionCount",
-    query: { refetchInterval: 4_000 },
   });
 
   const total = Number(countQuery.data ?? 0n);
@@ -23,7 +22,7 @@ export function useSessions() {
     ...registry,
     functionName: "getSessions",
     args: [0n, BigInt(limit)],
-    query: { enabled: total > 0, refetchInterval: 4_000 },
+    query: { enabled: total > 0 },
   });
 
   const sessions = useMemo<SessionWithId[]>(() => {

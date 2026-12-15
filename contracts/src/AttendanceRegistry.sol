@@ -51,6 +51,22 @@ contract AttendanceRegistry is AccessControl {
         address markedBy;
     }
 
+    /// @notice Where a self-registration stands.
+    enum RequestStatus {
+        None,
+        Pending,
+        Approved,
+        Rejected
+    }
+
+    /// @notice A student asking to join the register with their own wallet.
+    struct RegistrationRequest {
+        string name;
+        string rollNo;
+        uint64 requestedAt;
+        RequestStatus status;
+    }
+
     // ---------------------------------------------------------------------
     // Storage
     // ---------------------------------------------------------------------
@@ -66,6 +82,10 @@ contract AttendanceRegistry is AccessControl {
     mapping(uint256 sessionId => address[]) private _sessionStudents;
     mapping(bytes32 key => uint256 sessionId) private _sessionKey;
 
+    mapping(address => RegistrationRequest) private _requests;
+    address[] private _pendingList;
+    mapping(address => uint256) private _pendingIndex; // 1-based position in _pendingList
+
     // ---------------------------------------------------------------------
     // Events
     // ---------------------------------------------------------------------
@@ -73,6 +93,9 @@ contract AttendanceRegistry is AccessControl {
     event StudentRegistered(address indexed student, string name, string rollNo);
     event StudentUpdated(address indexed student, string name, string rollNo);
     event StudentStatusChanged(address indexed student, bool active);
+    event RegistrationRequested(address indexed student, string name, string rollNo);
+    event RegistrationApproved(address indexed student);
+    event RegistrationRejected(address indexed student);
     event TeacherAdded(address indexed teacher);
     event TeacherRemoved(address indexed teacher);
     event SessionOpened(
@@ -93,6 +116,8 @@ contract AttendanceRegistry is AccessControl {
 
     error EmptyField();
     error AlreadyRegistered();
+    error AlreadyPending();
+    error NoPendingRequest();
     error StudentNotRegistered();
     error UnknownSession();
     error DuplicateSession();
@@ -108,6 +133,74 @@ contract AttendanceRegistry is AccessControl {
     constructor() {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(ADMIN_ROLE, msg.sender);
+    }
+
+    // ---------------------------------------------------------------------
+    // Student: self registration
+    // ---------------------------------------------------------------------
+
+    /// @notice A student asks the admin to enrol this wallet.
+    /// @dev Anyone can call this. The admin must approve before the wallet is enrolled.
+    ///      A rejected student may ask again with the same or a corrected name.
+    function requestRegistration(string calldata name, string calldata rollNo) external {
+        if (bytes(name).length == 0 || bytes(rollNo).length == 0) revert EmptyField();
+        if (_students[msg.sender].registered) revert AlreadyRegistered();
+        if (_requests[msg.sender].status == RequestStatus.Pending) revert AlreadyPending();
+
+        _requests[msg.sender] = RegistrationRequest({
+            name: name,
+            rollNo: rollNo,
+            requestedAt: uint64(block.timestamp),
+            status: RequestStatus.Pending
+        });
+        _pendingList.push(msg.sender);
+        _pendingIndex[msg.sender] = _pendingList.length;
+
+        emit RegistrationRequested(msg.sender, name, rollNo);
+    }
+
+    /// @notice Approves a pending request and enrols the wallet.
+    function approveRegistration(address student) external onlyRole(ADMIN_ROLE) {
+        if (_requests[student].status != RequestStatus.Pending) revert NoPendingRequest();
+
+        _registerStudent(student, _requests[student].name, _requests[student].rollNo);
+        emit RegistrationApproved(student);
+    }
+
+    /// @notice Rejects a pending request. The student may ask again later.
+    function rejectRegistration(address student) external onlyRole(ADMIN_ROLE) {
+        if (_requests[student].status != RequestStatus.Pending) revert NoPendingRequest();
+
+        _requests[student].status = RequestStatus.Rejected;
+        _removePending(student);
+
+        emit RegistrationRejected(student);
+    }
+
+    /// @notice Returns the request of one wallet. Status is None when it never asked.
+    function getRequest(address student) external view returns (RegistrationRequest memory) {
+        return _requests[student];
+    }
+
+    /// @notice Number of requests that wait for the admin.
+    function pendingRequestCount() external view returns (uint256) {
+        return _pendingList.length;
+    }
+
+    /// @notice Every request that waits for the admin, oldest first.
+    function getPendingRequests()
+        external
+        view
+        returns (address[] memory wallets, RegistrationRequest[] memory requests)
+    {
+        uint256 length = _pendingList.length;
+        wallets = new address[](length);
+        requests = new RegistrationRequest[](length);
+        for (uint256 i = 0; i < length; i++) {
+            address wallet = _pendingList[i];
+            wallets[i] = wallet;
+            requests[i] = _requests[wallet];
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -429,9 +522,7 @@ contract AttendanceRegistry is AccessControl {
         emit AttendanceMarked(sessionId, student, present, trail.length, msg.sender);
     }
 
-    function _registerStudent(address student, string calldata name, string calldata rollNo)
-        private
-    {
+    function _registerStudent(address student, string memory name, string memory rollNo) private {
         if (student == address(0)) revert EmptyField();
         if (bytes(name).length == 0 || bytes(rollNo).length == 0) revert EmptyField();
         if (_students[student].registered) revert AlreadyRegistered();
@@ -446,7 +537,27 @@ contract AttendanceRegistry is AccessControl {
         });
         _studentList.push(student);
 
+        // A direct admin add also closes an open request from the same wallet.
+        if (_pendingIndex[student] != 0) _removePending(student);
+        if (_requests[student].status != RequestStatus.None) {
+            _requests[student].status = RequestStatus.Approved;
+        }
+
         emit StudentRegistered(student, name, rollNo);
+    }
+
+    function _removePending(address student) private {
+        uint256 position = _pendingIndex[student];
+        if (position == 0) return;
+
+        uint256 last = _pendingList.length;
+        if (position != last) {
+            address moved = _pendingList[last - 1];
+            _pendingList[position - 1] = moved;
+            _pendingIndex[moved] = position;
+        }
+        _pendingList.pop();
+        delete _pendingIndex[student];
     }
 
     function _session(uint256 sessionId) private view returns (Session storage) {
