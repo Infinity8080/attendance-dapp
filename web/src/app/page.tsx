@@ -108,7 +108,7 @@ export default async function HomePage() {
         </div>
 
         <div className="page pb-14 pt-14 text-center sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/55 px-3 py-1 text-[11px] text-muted-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.65)] backdrop-blur-xl backdrop-saturate-150">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" />
             Runs on your own computer
           </span>
@@ -155,7 +155,7 @@ export default async function HomePage() {
 
       <section className="page pb-16">
         <div className="soft-card mx-auto max-w-[880px] overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-white/70 bg-white/55 px-4 py-2.5 backdrop-blur-md [box-shadow:inset_0_1px_0_hsl(0_0%_100%/0.55)]">
             <div className="flex items-center gap-1.5" aria-hidden>
               <span className="h-2 w-2 rounded-full bg-border" />
               <span className="h-2 w-2 rounded-full bg-border" />

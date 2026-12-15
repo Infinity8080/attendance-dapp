@@ -6,7 +6,7 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { ConnectGate } from "@/components/role-gate";
 import { Button } from "@/components/ui/button";
-import { Empty, Field, Meter, PageHeader, Pill, SectionTitle, Stat } from "@/components/kit";
+import { Empty, Field, Meter, Notice, PageHeader, Pill, SectionTitle, Stat } from "@/components/kit";
 import { REQUEST_STATUS, registry, type MarkRecord } from "@/lib/contract";
 import {
   describeError,
@@ -501,10 +501,3 @@ function Th({ children, className }: { children: React.ReactNode; className?: st
 const inputClass =
   "h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/40";
 
-function Notice({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="rounded-lg bg-[hsl(3_100%_71%_/_0.18)] px-3 py-2 text-[12px] leading-snug text-[hsl(3_66%_42%)]">
-      {children}
-    </p>
-  );
-}

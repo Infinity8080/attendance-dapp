@@ -5,7 +5,7 @@ import { useReadContract } from "wagmi";
 
 import { RoleGate } from "@/components/role-gate";
 import { Button } from "@/components/ui/button";
-import { Empty, Field, PageHeader, Pill, SectionTitle } from "@/components/kit";
+import { Empty, Field, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import { registry, type StudentRecord } from "@/lib/contract";
 import {
   describeError,
@@ -447,16 +447,3 @@ function Toggle({
 const inputClass =
   "h-9 w-full rounded-lg border border-input bg-card px-3 text-[13px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/40";
 
-function Notice({ children, tone = "error" }: { children: React.ReactNode; tone?: "error" | "ok" }) {
-  return (
-    <p
-      className={
-        tone === "ok"
-          ? "rounded-lg bg-[hsl(68_71%_57%_/_0.25)] px-3 py-2 text-[12px] leading-snug text-[hsl(74_52%_24%)]"
-          : "rounded-lg bg-[hsl(3_100%_71%_/_0.18)] px-3 py-2 text-[12px] leading-snug text-[hsl(3_66%_42%)]"
-      }
-    >
-      {children}
-    </p>
-  );
-}

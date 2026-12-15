@@ -17,7 +17,7 @@ export function ConnectGate({
   const { openConnectModal } = useConnectModal();
 
   return (
-    <div className="soft-card mx-auto max-w-[520px] p-10 text-center">
+    <div className="glass mx-auto max-w-[520px] p-10 text-center">
       <span className="mx-auto block h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-black/10" />
       <h1 className="display mt-5 text-[32px] leading-tight">{title}</h1>
       <p className="mx-auto mt-3 max-w-[360px] text-[13px] leading-relaxed text-muted-foreground">
@@ -60,7 +60,7 @@ export function RoleGate({
 
   if (!allowed) {
     return (
-      <div className="soft-card mx-auto max-w-[560px] p-10">
+      <div className="glass mx-auto max-w-[560px] p-10">
         <span className="inline-flex items-center rounded-full bg-[hsl(3_100%_71%_/_0.24)] px-3 py-1 text-[11px] font-medium text-[hsl(3_66%_42%)]">
           Wrong account
         </span>

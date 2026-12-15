@@ -168,3 +168,29 @@ export function Pill({
     </span>
   );
 }
+
+const noticeTone = {
+  error: "border-[hsl(3_100%_71%_/_0.4)] bg-[hsl(3_100%_71%_/_0.14)] text-[hsl(3_66%_42%)]",
+  ok: "border-[hsl(68_71%_57%_/_0.55)] bg-[hsl(68_71%_57%_/_0.22)] text-[hsl(74_52%_24%)]",
+  info: "border-border bg-white/55 text-muted-foreground",
+} as const;
+
+/** A short message with a frosted finish. */
+export function Notice({
+  children,
+  tone = "error",
+}: {
+  children: ReactNode;
+  tone?: keyof typeof noticeTone;
+}) {
+  return (
+    <p
+      className={cn(
+        "rounded-xl border px-3 py-2 text-[12px] leading-snug backdrop-blur-sm",
+        noticeTone[tone],
+      )}
+    >
+      {children}
+    </p>
+  );
+}

@@ -39,7 +39,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/70 bg-white/55 backdrop-blur-xl backdrop-saturate-150 [box-shadow:inset_0_1px_0_hsl(0_0%_100%/0.65)]">
         <div className="page flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-black/10" />
@@ -59,8 +59,8 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors",
                     active
-                      ? "bg-secondary font-medium text-foreground"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                      ? "bg-white/75 font-medium text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.6)]"
+                      : "text-muted-foreground hover:bg-white/60 hover:text-foreground",
                   )}
                 >
                   {link.label}
@@ -82,7 +82,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 
       <main className="page flex-1 py-10 sm:py-14">{children}</main>
 
-      <footer className="border-t border-border">
+      <footer className="border-t border-white/70 bg-white/40 backdrop-blur-md">
         <div className="page flex flex-wrap items-center gap-x-5 gap-y-2 py-5 text-[12px] text-muted-foreground">
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" />

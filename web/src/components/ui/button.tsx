@@ -9,15 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Dark frosted pane: a touch of the page shows through.
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "border border-white/15 bg-foreground/85 text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.16),0_10px_24px_-14px_hsl(0_0%_12%/0.5)] backdrop-blur-xl hover:bg-foreground/95",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive/90 text-destructive-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.25)] backdrop-blur-xl hover:bg-destructive",
+        // Light frosted pane for the quiet actions.
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-white/70 bg-white/55 text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.65)] backdrop-blur-xl backdrop-saturate-150 hover:bg-white/75",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-white/45 text-secondary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.55)] backdrop-blur-md hover:bg-white/65",
+        ghost: "hover:bg-white/55",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
