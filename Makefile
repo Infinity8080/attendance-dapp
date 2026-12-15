@@ -17,7 +17,7 @@ help:
 	@echo "  make clean     remove build output"
 
 install:
-	git submodule update --init --recursive
+	git submodule update --init
 	cd contracts && forge build
 	cd web && pnpm install
 

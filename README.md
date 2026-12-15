@@ -21,7 +21,7 @@ The chain is a local Foundry (Anvil) node. No testnet and no funds are needed.
 You need Foundry, Node.js 20 or newer, pnpm, and a browser wallet such as MetaMask.
 
 ```bash
-git clone --recursive https://github.com/Infinity8080/attendance-dapp.git
+git clone https://github.com/Infinity8080/attendance-dapp.git
 cd attendance-dapp
 make install
 ```
@@ -45,7 +45,9 @@ Open <http://localhost:3000>.
 `web/src/lib/deployment.json`. Run it again after every Anvil restart, because Anvil
 keeps its state in memory only.
 
-If you cloned without `--recursive`, run `git submodule update --init --recursive`.
+`make install` also runs `git submodule update --init`. Run that command by hand if the
+submodule folders are empty. The contracts need `forge-std` and `openzeppelin-contracts`
+only; OpenZeppelin's own nested test libraries are not required.
 
 ---
 
