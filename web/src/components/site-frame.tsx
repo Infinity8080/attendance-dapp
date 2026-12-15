@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { useBlockNumber } from "wagmi";
+import { toast } from "sonner";
+import { useAccount, useBlockNumber } from "wagmi";
 
 import { Button } from "@/components/ui/button";
 import { registryChainId } from "@/lib/contract";
@@ -36,6 +38,22 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { role, isConnected } = useIdentity();
   const { data: blockNumber } = useBlockNumber({ watch: true });
+  const { chainId } = useAccount();
+
+  // Speak up when the wallet sits on the wrong network, and when it finds
+  // the local chain again.
+  const chainState = useRef<"off" | "ok" | "bad">("off");
+  useEffect(() => {
+    const state = !isConnected ? "off" : chainId === registryChainId ? "ok" : "bad";
+    if (chainState.current !== state) {
+      if (state === "bad") {
+        toast.error("Wrong network. Switch your wallet to the local chain (31337).");
+      } else if (chainState.current === "bad" && state === "ok") {
+        toast.success("Connected to the local chain.");
+      }
+    }
+    chainState.current = state;
+  }, [isConnected, chainId]);
 
   return (
     <div className="flex min-h-dvh flex-col">

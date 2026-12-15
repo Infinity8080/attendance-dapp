@@ -1,15 +1,16 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useReadContract, useReadContracts } from "wagmi";
-import { ArrowRight, Check } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowRight } from "lucide-react";
 
 import { ConnectGate } from "@/components/role-gate";
 import { Button } from "@/components/ui/button";
 import { Empty, Field, Meter, Notice, PageHeader, Pill, SectionTitle, Stat } from "@/components/kit";
 import { REQUEST_STATUS, registry, type MarkRecord } from "@/lib/contract";
 import {
-  describeError,
   formatClock,
   formatDate,
   formatSlot,
@@ -25,6 +26,15 @@ type CurrentMark = { marked: boolean; present: boolean };
 
 export default function StudentPage() {
   const identity = useIdentity();
+
+  // When the office approves a waiting request, greet the student.
+  const wasStudent = useRef(identity.isStudent);
+  useEffect(() => {
+    if (!wasStudent.current && identity.isStudent) {
+      toast.success("The office approved you. Here is your record.");
+    }
+    wasStudent.current = identity.isStudent;
+  }, [identity.isStudent]);
 
   if (!identity.isConnected) {
     return (
@@ -68,50 +78,7 @@ function SignUp({ identity }: { identity: Identity }) {
     return (
       <div className="mx-auto max-w-[640px]">
         <PageHeader eyebrow="Student" title="Your request is with the office" />
-        <div className="soft-card p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber/60">
-              <span className="h-2 w-2 rounded-full bg-foreground" />
-            </span>
-            <div>
-              <p className="text-[14px] font-medium">
-                {identity.request?.name} · {identity.request?.rollNo}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Sent on {formatDate(identity.request?.requestedAt ?? 0n)}{" "}
-                {formatClock(identity.request?.requestedAt ?? 0n)} UTC
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
-            The office checks the name and the roll number, then approves this wallet. Reload this
-            page after they do.
-          </p>
-
-          <ol className="mt-5 grid gap-2">
-            {[
-              "You sent your name and roll number.",
-              "The office compares them with the class list.",
-              "The wallet joins the register and your record opens here.",
-            ].map((step, index) => (
-              <li key={step} className="flex items-start gap-3 text-[12px]">
-                <span
-                  className={
-                    index === 0
-                      ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-lime"
-                      : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border text-[10px] text-muted-foreground"
-                  }
-                >
-                  {index === 0 ? <Check className="h-2.5 w-2.5" /> : index + 1}
-                </span>
-                <span className={index === 0 ? "text-foreground" : "text-muted-foreground"}>
-                  {step}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <WaitingCard identity={identity} />
       </div>
     );
   }
@@ -129,6 +96,41 @@ function SignUp({ identity }: { identity: Identity }) {
       />
 
       <RequestForm rejected={status === REQUEST_STATUS.rejected} />
+    </div>
+  );
+}
+
+/** Shown while the request sits with the office. Checks the list on its own. */
+function WaitingCard({ identity }: { identity: Identity }) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => void queryClient.invalidateQueries(), 4_000);
+    return () => window.clearInterval(timer);
+  }, [queryClient]);
+
+  return (
+    <div className="soft-card p-6">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber/60">
+          <span className="h-2 w-2 rounded-full bg-foreground" />
+        </span>
+        <div>
+          <p className="text-[14px] font-medium">
+            {identity.request?.name} · {identity.request?.rollNo}
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            Sent on {formatDate(identity.request?.requestedAt ?? 0n)}{" "}
+            {formatClock(identity.request?.requestedAt ?? 0n)} UTC
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
+        The office compares your name and roll number with the class list, then approves this
+        wallet. This page checks the list by itself every few seconds, so your record opens here
+        on its own. Leave the tab open.
+      </p>
     </div>
   );
 }
@@ -182,7 +184,6 @@ function RequestForm({ rejected }: { rejected: boolean }) {
         </Field>
 
         {problem ? <Notice>{problem}</Notice> : null}
-        {tx.error ? <Notice>{describeError(tx.error)}</Notice> : null}
 
         <div className="flex items-center justify-between gap-3">
           <span className="text-[11px] text-muted-foreground">
@@ -195,14 +196,9 @@ function RequestForm({ rejected }: { rejected: boolean }) {
         </div>
       </form>
 
-      <div className="mt-6 border-t border-border pt-4">
-        <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">What happens next</p>
-        <ol className="mt-2 grid gap-1.5 text-[12px] text-muted-foreground">
-          <li>1. This wallet becomes a pending request on the class list.</li>
-          <li>2. The office approves it or declines it.</li>
-          <li>3. Your record opens here after the approval.</li>
-        </ol>
-      </div>
+      <p className="mt-5 border-t border-border pt-4 text-[12px] text-muted-foreground">
+        The office checks this request, and your record opens here after they approve it.
+      </p>
     </div>
   );
 }
@@ -295,50 +291,36 @@ function StudentRecord({ identity }: { identity: Identity }) {
         />
       </div>
 
-      <div className="mt-9 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <SectionTitle aside="present ÷ marked">By subject</SectionTitle>
+      <section className="mt-9">
+        <SectionTitle aside="present ÷ marked">By subject</SectionTitle>
 
-          <div className="soft-card overflow-hidden">
-            {bySubject.length === 0 ? (
-              <Empty>No marks yet.</Empty>
-            ) : (
-              <ul>
-                {bySubject.map(([subject, entry]) => {
-                  const value = percentOf(entry.present, entry.marked);
-                  const subjectTone = value >= 75 ? "lime" : value >= 50 ? "amber" : "coral";
+        <div className="soft-card overflow-hidden">
+          {bySubject.length === 0 ? (
+            <Empty>No marks yet.</Empty>
+          ) : (
+            <ul>
+              {bySubject.map(([subject, entry]) => {
+                const value = percentOf(entry.present, entry.marked);
+                const subjectTone = value >= 75 ? "lime" : value >= 50 ? "amber" : "coral";
 
-                  return (
-                    <li key={subject} className="border-b border-border px-5 py-3.5 last:border-b-0">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[13px] font-medium">{subject}</span>
-                        <span className="text-[11px] tabular-nums text-muted-foreground">
-                          {entry.present}/{entry.marked} · {value}%
-                        </span>
-                      </div>
-                      <div className="mt-2">
-                        <Meter value={value} tone={subjectTone} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+                return (
+                  <li key={subject} className="border-b border-border px-5 py-3.5 last:border-b-0">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-[13px] font-medium">{subject}</span>
+                      <span className="text-[11px] tabular-nums text-muted-foreground">
+                        {entry.present}/{entry.marked} · {value}%
+                      </span>
+                    </div>
+                    <div className="mt-2">
+                      <Meter value={value} tone={subjectTone} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-
-        <div>
-          <SectionTitle aside="checked by the office">Your wallet</SectionTitle>
-
-          <div className="soft-card p-5">
-            <dl className="grid gap-3 text-[12px]">
-              <Row label="Address" value={shortAddress(address, 6)} title={address} />
-              <Row label="Roll number" value={identity.student?.rollNo ?? "—"} />
-              <Row label="Status" value={identity.student?.active ? "On the list" : "Paused"} />
-            </dl>
-          </div>
-        </div>
-      </div>
+      </section>
 
       <section className="mt-9">
         <SectionTitle aside="tap a row to see its history">Class by class</SectionTitle>
@@ -472,17 +454,6 @@ function Trail({ sessionId }: { sessionId: bigint }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function Row({ label, value, title }: { label: string; value: string; title?: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-border pb-2.5 last:border-b-0 last:pb-0">
-      <dt className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{label}</dt>
-      <dd className="font-mono text-[11px]" title={title}>
-        {value}
-      </dd>
-    </div>
   );
 }
 

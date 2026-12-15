@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Empty, Field, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import { registry, type StudentRecord } from "@/lib/contract";
 import {
-  describeError,
   formatDate,
   formatSlot,
   formatWeekday,
@@ -38,10 +37,15 @@ function TeacherDesk() {
   const addresses = useMemo(() => (roster.data?.[0] ?? []) as `0x${string}`[], [roster.data]);
   const records = (roster.data?.[1] ?? []) as StudentRecord[];
 
+  // The newest class opens its own sheet. When a new class is created, the
+  // sheet follows it, so nothing has to be clicked twice.
+  const lastHead = useRef<bigint | null>(null);
   useEffect(() => {
-    if (selectedId !== null || sessions.length === 0) return;
-    setSelectedId(sessions[0].id);
-  }, [sessions, selectedId]);
+    const head = sessions[0]?.id;
+    if (head === undefined || head === lastHead.current) return;
+    lastHead.current = head;
+    setSelectedId(head);
+  }, [sessions]);
 
   const selected = sessions.find((session) => session.id === selectedId) ?? null;
   const subjects = useMemo(() => [...new Set(sessions.map((session) => session.subject))], [sessions]);
@@ -193,13 +197,7 @@ function OpenSessionForm({ subjects }: { subjects: string[] }) {
           </Button>
         </div>
 
-        {problem || tx.error || tx.confirmed ? (
-          <div className="mt-3 grid gap-2">
-            {problem ? <Notice>{problem}</Notice> : null}
-            {tx.error ? <Notice>{describeError(tx.error)}</Notice> : null}
-            {tx.confirmed ? <Notice tone="ok">Class opened. It is the first entry in the list.</Notice> : null}
-          </div>
-        ) : null}
+        {problem ? <Notice>{problem}</Notice> : null}
       </form>
     </div>
   );
@@ -391,15 +389,11 @@ function MarkingSheet({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3.5">
-        <div className="grid gap-1.5">
-          <span className="text-[11px] text-muted-foreground">
-            {changed === 0
-              ? "Nothing to save yet"
-              : `${changed} ${changed === 1 ? "student" : "students"} changed`}
-          </span>
-          {tx.error || lock.error ? <Notice>{describeError(tx.error ?? lock.error)}</Notice> : null}
-          {tx.confirmed ? <Notice tone="ok">Saved. The new mark is on the record.</Notice> : null}
-        </div>
+        <span className="text-[11px] text-muted-foreground">
+          {changed === 0
+            ? "Nothing to save yet"
+            : `${changed} ${changed === 1 ? "student" : "students"} changed`}
+        </span>
 
         <Button
           className="rounded-full"

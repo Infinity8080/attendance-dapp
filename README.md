@@ -84,14 +84,18 @@ These keys are public test keys. Never use them on a real network.
 
 ## Walkthrough for the review
 
+Every write answers with a toast, so the pages stay quiet and the result is always visible.
+
 1. **A student signs up.** Import account 9 into the wallet (the free one). Open `/student`.
    Type a name and a roll number. Press **Send request**. The page shows the request waiting.
 2. **The office approves.** Switch to account 0. Open `/admin`. The request sits at the top
    under *Sign-up requests*. Press **Approve**.
-3. **The student sees the record.** Switch back to account 9. Reload `/student`. The record
-   opens with the counts, the subject breakdown, and the class list.
+3. **The student sees the record.** Switch back to account 9. `/student` notices the
+   approval on its own and opens the record with the counts, the subject breakdown, and the
+   class list.
 4. **A teacher marks the class.** Switch to account 1. Open `/teacher`. Open a class for
-   today, slot 1. Press `P` or `A` for each student, then press **Save the class**.
+   today, slot 1. Its sheet opens right away. Press `P` or `A` for each student, then press
+   **Save the class**.
 5. **A correction keeps both values.** Change one mark and save again. On `/student`, tap
    that class row. The history shows both entries with the time and the account behind each.
 6. **A locked class stops new marks.** Press **Lock class** on the teacher page. A further
@@ -272,8 +276,9 @@ export PATH="$PATH:$HOME/.config/.foundry/bin"
 
 - The dev server runs Turbopack and writes to `web/.next-dev`. A production build writes to
   `web/.next`, so the two never overwrite each other.
-- No page polls on a timer. A confirmed transaction clears the query cache, and the pages
-  read once after that.
+- No page polls on a timer, except the student waiting card. It checks the office list
+  every four seconds until the approval lands, then stops. Every other page reads once,
+  and a confirmed write clears the query cache.
 - Only the public page renders on the server. It ships no wallet code.
 - The hero aurora is one WebGL canvas. It stops drawing when it scrolls out of view, when
   the tab is hidden, or when the system asks for reduced motion.

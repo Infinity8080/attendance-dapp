@@ -60,5 +60,13 @@ export function describeError(error: unknown): string | null {
   const text = shaped.shortMessage ?? shaped.message;
   if (!text) return "The transaction did not go through.";
 
-  return text.split("\n")[0].slice(0, 240);
+  const line = text.split("\n")[0];
+  if (/user rejected|user denied/i.test(line)) return "You cancelled the request in your wallet.";
+  if (/chain mismatch|does not match/i.test(line)) {
+    return "Your wallet is on the wrong network. Switch it to the local chain (31337).";
+  }
+  if (/does not exist|not a valid address|no contract/i.test(line)) {
+    return "The contract is not on the chain. Run make demo again, then reload this page.";
+  }
+  return line.slice(0, 240);
 }

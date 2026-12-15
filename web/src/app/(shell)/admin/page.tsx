@@ -23,7 +23,7 @@ import {
   type RegistrationRequestRecord,
   type StudentRecord,
 } from "@/lib/contract";
-import { describeError, formatClock, formatDate, percentOf, shortAddress } from "@/lib/format";
+import { formatClock, formatDate, percentOf, shortAddress } from "@/lib/format";
 import { useTx } from "@/lib/use-tx";
 
 export default function AdminPage() {
@@ -215,12 +215,6 @@ function RequestRow({
           </Button>
         </div>
       </div>
-
-      {approve.error || reject.error ? (
-        <p className="mt-2 text-[12px] text-[hsl(3_66%_42%)]">
-          {describeError(approve.error ?? reject.error)}
-        </p>
-      ) : null}
     </>
   );
 }
@@ -293,8 +287,6 @@ function EnrolStudentForm() {
         </div>
 
         {problem ? <Notice>{problem}</Notice> : null}
-        {tx.error ? <Notice>{describeError(tx.error)}</Notice> : null}
-        {tx.confirmed ? <Notice tone="ok">Student added to the list.</Notice> : null}
 
         <div className="flex items-center justify-between gap-3 pt-1">
           <span className="text-[11px] text-muted-foreground">
@@ -357,8 +349,6 @@ function AppointTeacherForm() {
         </div>
 
         {problem ? <Notice>{problem}</Notice> : null}
-        {tx.error ? <Notice>{describeError(tx.error)}</Notice> : null}
-        {tx.confirmed ? <Notice tone="ok">Teacher appointed.</Notice> : null}
 
         <div className="flex items-center justify-between gap-3 pt-1">
           <span className="text-[11px] text-muted-foreground">
