@@ -202,6 +202,7 @@ down.
 │   ├── src/app/api/ledger/        # JSON view of the register
 │   ├── src/components/ui/         # shadcn/ui primitives
 │   ├── src/components/kit.tsx     # page headers, stats, pills, meters
+│   ├── src/components/aurora.tsx  # WebGL background on the public hero
 │   └── src/lib/                   # contract target, hooks, ABI
 └── scripts/sync.mjs               # copies ABI and address into the web app
 ```
@@ -274,6 +275,16 @@ export PATH="$PATH:$HOME/.config/.foundry/bin"
 - No page polls on a timer. A confirmed transaction clears the query cache, and the pages
   read once after that.
 - Only the public page renders on the server. It ships no wallet code.
+- The hero aurora is one WebGL canvas. It stops drawing when it scrolls out of view, when
+  the tab is hidden, or when the system asks for reduced motion.
+
+---
+
+## Credits
+
+The hero background is the Aurora component from [React Bits](https://reactbits.dev/c/backgrounds/aurora)
+by David Haz. It is used under the MIT + Commons Clause license. The notice sits at the top
+of `web/src/components/aurora.tsx`.
 
 ---
 

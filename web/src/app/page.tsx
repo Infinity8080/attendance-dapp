@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import Aurora from "@/components/aurora";
 import { RoleCards } from "@/components/role-cards";
 import { StaticFrame } from "@/components/static-frame";
 import { Button } from "@/components/ui/button";
@@ -40,14 +41,37 @@ export default async function HomePage() {
   return (
     <StaticFrame blockNumber={ledger.blockNumber} online={ledger.online}>
       <section className="relative overflow-hidden">
+        {/* Soft base colour, so the hero still has warmth if WebGL is off. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] opacity-70"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[520px] opacity-80"
           style={{
             background:
-              "radial-gradient(60% 60% at 50% 0%, hsl(68 71% 57% / 0.22) 0%, transparent 70%), radial-gradient(40% 40% at 80% 10%, hsl(41 99% 59% / 0.16) 0%, transparent 70%)",
+              "radial-gradient(60% 60% at 50% 0%, hsl(68 71% 57% / 0.18) 0%, transparent 70%), radial-gradient(40% 40% at 80% 10%, hsl(41 99% 59% / 0.14) 0%, transparent 70%)",
           }}
         />
+
+        {/* Aurora drifts across the top of the hero and leans toward the cursor. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
+        >
+          <Aurora
+            colorStops={["#D1E043", "#FEBC2E", "#FF8B7F"]}
+            amplitude={1.1}
+            blend={0.55}
+            speed={0.5}
+            height={0.5}
+            scale={1.15}
+            glow={0.7}
+            brightness={0.95}
+            layers={2}
+            lightMode
+            opacity={0.8}
+            dpr={1.5}
+            className="h-full"
+          />
+        </div>
 
         <div className="page pb-14 pt-14 text-center sm:pt-20">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground">
