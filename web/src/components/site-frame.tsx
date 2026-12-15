@@ -77,8 +77,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "nav-link flex items-center gap-1.5",
-                      active &&
-                        "bg-white/75 font-medium text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.6)]",
+                      active && "nav-link-active",
                     )}
                   >
                     {link.label}

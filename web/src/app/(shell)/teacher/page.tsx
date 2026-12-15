@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useReadContract } from "wagmi";
 
 import { RoleGate } from "@/components/role-gate";
+import { SessionSelect } from "@/components/session-select";
 import { Button } from "@/components/ui/button";
 import { Empty, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import { registry, type StudentRecord } from "@/lib/contract";
@@ -165,18 +166,7 @@ function OpenSessionForm({ subjects }: { subjects: string[] }) {
           onChange={(event) => setDate(event.target.value)}
         />
 
-        <select
-          aria-label="Session"
-          className={inputClass}
-          value={slot}
-          onChange={(event) => setSlot(event.target.value)}
-        >
-          {Array.from({ length: 4 }, (_, index) => index + 1).map((value) => (
-            <option key={value} value={value}>
-              {formatSlot(value)}
-            </option>
-          ))}
-        </select>
+        <SessionSelect value={Number(slot)} onChange={(value) => setSlot(String(value))} />
 
         <Button type="submit" className="rounded-full" disabled={tx.busy}>
           {tx.busy ? "Saving…" : "Open class"}
