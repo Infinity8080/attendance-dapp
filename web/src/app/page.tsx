@@ -73,41 +73,47 @@ export default async function HomePage() {
   const present = sheet?.rows.filter((row) => row.present).length ?? 0;
 
   return (
-    <StaticFrame blockNumber={ledger.blockNumber} online={ledger.online}>
-      <section className="relative overflow-hidden">
-        {/* Soft base colour, so the hero still has warmth if WebGL is off. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[520px] opacity-80"
-          style={{
-            background:
-              "radial-gradient(60% 60% at 50% 0%, hsl(68 71% 57% / 0.18) 0%, transparent 70%), radial-gradient(40% 40% at 80% 10%, hsl(41 99% 59% / 0.14) 0%, transparent 70%)",
-          }}
-        />
-
-        {/* Aurora drifts across the top of the hero and leans toward the cursor. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
-        >
-          <Aurora
-            colorStops={["#D1E043", "#FEBC2E", "#FF8B7F"]}
-            amplitude={1.1}
-            blend={0.55}
-            speed={0.5}
-            height={0.5}
-            scale={1.15}
-            glow={0.7}
-            brightness={0.95}
-            layers={2}
-            lightMode
-            opacity={0.8}
-            dpr={1.5}
-            className="h-full"
+    <StaticFrame
+      blockNumber={ledger.blockNumber}
+      online={ledger.online}
+      backdrop={
+        <>
+          {/* Soft base colour, so the hero still has warmth if WebGL is off. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[640px]"
+            style={{
+              background:
+                "radial-gradient(60% 55% at 50% 0%, hsl(68 71% 57% / 0.18) 0%, transparent 70%), radial-gradient(40% 40% at 80% 10%, hsl(41 99% 59% / 0.14) 0%, transparent 70%)",
+            }}
           />
-        </div>
 
-        <div className="page pb-14 pt-14 text-center sm:pt-20">
+          {/* Aurora drifts behind the bar and the hero, and leans toward the cursor. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] [mask-image:linear-gradient(to_bottom,black_45%,transparent_100%)]"
+          >
+            <Aurora
+              colorStops={["#D1E043", "#FEBC2E", "#FF8B7F"]}
+              amplitude={1.1}
+              blend={0.55}
+              speed={0.5}
+              height={0.55}
+              scale={1.15}
+              glow={0.7}
+              brightness={0.95}
+              layers={2}
+              lightMode
+              opacity={0.8}
+              dpr={1.5}
+              className="h-full"
+            />
+          </div>
+        </>
+      }
+    >
+      <section>
+        <div className="page pb-14 pt-10 text-center sm:pt-14">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/55 px-3 py-1 text-[11px] text-muted-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.65)] backdrop-blur-xl backdrop-saturate-150">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" />
             Runs on your own computer

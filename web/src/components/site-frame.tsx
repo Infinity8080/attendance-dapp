@@ -57,46 +57,48 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-white/70 bg-white/55 backdrop-blur-xl backdrop-saturate-150 [box-shadow:inset_0_1px_0_hsl(0_0%_100%/0.65)]">
-        <div className="page flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-black/10" />
-            <span className="display text-[21px] leading-none">Attendance Ledger</span>
-          </Link>
+      <div className="sticky top-3 z-40">
+        <div className="page">
+          <div className="glass-bar flex h-14 items-center justify-between gap-4 px-5">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-black/10" />
+              <span className="display text-[21px] leading-none">Attendance Ledger</span>
+            </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Pages">
-            {links.map((link) => {
-              const active = pathname === link.href;
-              const allowed = isConnected && canOpen(link.href, role);
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Pages">
+              {links.map((link) => {
+                const active = pathname === link.href;
+                const allowed = isConnected && canOpen(link.href, role);
 
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors",
-                    active
-                      ? "bg-white/75 font-medium text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.6)]"
-                      : "text-muted-foreground hover:bg-white/60 hover:text-foreground",
-                  )}
-                >
-                  {link.label}
-                  <span
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      allowed ? "bg-lime" : "bg-border",
+                      "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors",
+                      active
+                        ? "bg-white/75 font-medium text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.6)]"
+                        : "text-muted-foreground hover:bg-white/60 hover:text-foreground",
                     )}
-                    aria-hidden
-                  />
-                </Link>
-              );
-            })}
-          </nav>
+                  >
+                    {link.label}
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        allowed ? "bg-lime" : "bg-border",
+                      )}
+                      aria-hidden
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
 
-          <WalletButton />
+            <WalletButton />
+          </div>
         </div>
-      </header>
+      </div>
 
       <main className="page flex-1 py-10 sm:py-14">{children}</main>
 
