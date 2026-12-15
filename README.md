@@ -157,6 +157,30 @@ submission permanent and auditable, which is what the register needs.
 `getMark` reads the last entry. `getTrail` returns every entry, in order. Counts move only
 when a value actually changes, so the totals stay correct after any number of edits.
 
+The office can also correct a class when the marking teacher is unavailable: `ADMIN_ROLE`
+passes the marking guard, and the trail records the office account as the author of the
+new entry. Teacher, office, and student all see who wrote what.
+
+### Cost
+
+Gas measured with `forge test --gas-report` on the contract, unit by unit:
+
+| Call | Gas (avg) | Gas (max in tests) | When |
+| --- | --- | --- | --- |
+| `requestRegistration` | 131,530 | 162,874 | student sends a sign-up |
+| `approveRegistration` | 91,944 | 136,261 | office admits one student |
+| `openSession` | 127,023 | 140,951 | teacher opens one class |
+| `markBatch` | 103,714 | 209,263 | one save for the whole class |
+| `markAttendance` | 97,481 | 130,651 | one student, first write |
+| `setSessionOpen` | 32,050 | 35,138 | lock or unlock |
+
+Each additional student in a `markBatch` adds about 100,000 gas, which is one trail write.
+A 30-student class costs roughly 3.1 million gas in one transaction, about 10% of a 30M
+block. At 30 gwei and ETH at $3,000 that is about $280 on Ethereum mainnet; a few cents on
+an L2 (Layer 2) or testnet, and zero on the local chain. The attendance literature has no
+per-mark gas table at all; the nearest published figure is 76,449 gas per record in an
+employee system (Absenin, 2024).
+
 ### Errors
 
 `EmptyField`, `AlreadyRegistered`, `AlreadyPending`, `NoPendingRequest`,
@@ -171,7 +195,7 @@ when a value actually changes, so the totals stay correct after any number of ed
 make test
 ```
 
-48 tests cover roles, sign-up and approval, duplicate requests, enrolment, duplicate
+50 tests cover roles, sign-up and approval, duplicate requests, enrolment, duplicate
 classes, locking, batch writes, corrections that keep history, and count integrity after
 many edits.
 

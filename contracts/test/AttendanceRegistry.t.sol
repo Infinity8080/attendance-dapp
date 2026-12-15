@@ -481,6 +481,39 @@ contract AttendanceRegistryTest is Test {
         registry.markBatch(sessionId, present, absent);
     }
 
+    function testOfficeCanCorrectAnyClass() public {
+        uint256 sessionId = _openSession(SUBJECT, 1);
+
+        vm.prank(teacher);
+        registry.markAttendance(sessionId, alice, false);
+
+        vm.prank(admin);
+        registry.markAttendance(sessionId, alice, true);
+
+        AttendanceRegistry.Mark[] memory trail = registry.getTrail(sessionId, alice);
+        assertEq(trail.length, 2);
+        assertFalse(trail[0].present);
+        assertEq(trail[0].markedBy, teacher);
+        assertTrue(trail[1].present);
+        assertEq(trail[1].markedBy, admin);
+
+        AttendanceRegistry.Session memory s = registry.getSession(sessionId);
+        assertEq(s.presentCount, 1);
+        assertEq(s.absentCount, 0);
+
+        (uint32 present, uint32 marked) = registry.studentStats(alice);
+        assertEq(present, 1);
+        assertEq(marked, 1);
+    }
+
+    function testOtherTeacherStillCannotUnlock() public {
+        uint256 sessionId = _openSession(SUBJECT, 1);
+
+        vm.expectRevert(AttendanceRegistry.NotSessionOwner.selector);
+        vm.prank(otherTeacher);
+        registry.setSessionOpen(sessionId, false);
+    }
+
     // ------------------------------------------------------------------
     // Self registration
     // ------------------------------------------------------------------

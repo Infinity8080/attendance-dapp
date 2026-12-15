@@ -30,14 +30,8 @@ contract Seed is Script {
 
     // Six wallets are enrolled at seed time. Account 9 stays free, so the demo can
     // show a student signing up and an admin approving that request.
-    string[6] internal ENROLLED_NAMES = [
-        "Aarav Mehta",
-        "Isha Nair",
-        "Rohan Verma",
-        "Priya Desai",
-        "Kabir Shah",
-        "Ananya Rao"
-    ];
+    string[6] internal ENROLLED_NAMES =
+        ["Aarav Mehta", "Isha Nair", "Rohan Verma", "Priya Desai", "Kabir Shah", "Ananya Rao"];
     string[6] internal ENROLLED_ROLLS =
         ["BCS21-001", "BCS21-002", "BCS21-003", "BCS21-004", "BCS21-005", "BCS21-006"];
 
@@ -48,7 +42,9 @@ contract Seed is Script {
         registry = new AttendanceRegistry();
         registry.addTeacher(vm.addr(TEACHER_1_PK));
         registry.addTeacher(vm.addr(TEACHER_2_PK));
-        registry.registerStudents(enrolledAddresses(), stringArray(ENROLLED_NAMES), stringArray(ENROLLED_ROLLS));
+        registry.registerStudents(
+            enrolledAddresses(), stringArray(ENROLLED_NAMES), stringArray(ENROLLED_ROLLS)
+        );
         vm.stopBroadcast();
 
         console.log("Registry", address(registry));

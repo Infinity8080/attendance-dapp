@@ -336,11 +336,20 @@ contract AttendanceRegistry is AccessControl {
     // Teacher: attendance
     // ---------------------------------------------------------------------
 
+    /// @notice Reverts unless the caller marks classes: a teacher, or the office.
+    /// @dev The office may correct any class when the marking teacher is away.
+    modifier onlyTeacherOrAdmin() {
+        if (!hasRole(TEACHER_ROLE, msg.sender) && !hasRole(ADMIN_ROLE, msg.sender)) {
+            revert AccessControlUnauthorizedAccount(msg.sender, TEACHER_ROLE);
+        }
+        _;
+    }
+
     /// @notice Marks one student present or absent.
     /// @dev Reverts when the new value equals the current value.
     function markAttendance(uint256 sessionId, address student, bool present)
         external
-        onlyRole(TEACHER_ROLE)
+        onlyTeacherOrAdmin
     {
         _mark(sessionId, student, present, true);
     }
@@ -349,7 +358,7 @@ contract AttendanceRegistry is AccessControl {
     /// @dev Ids that already hold the requested value are skipped, not reverted.
     function markMany(uint256 sessionId, address[] calldata students, bool present)
         external
-        onlyRole(TEACHER_ROLE)
+        onlyTeacherOrAdmin
     {
         _requireSession(sessionId);
         for (uint256 i = 0; i < students.length; i++) {
@@ -362,7 +371,7 @@ contract AttendanceRegistry is AccessControl {
     /// @param absent Students to mark absent.
     function markBatch(uint256 sessionId, address[] calldata present, address[] calldata absent)
         external
-        onlyRole(TEACHER_ROLE)
+        onlyTeacherOrAdmin
     {
         _requireSession(sessionId);
         for (uint256 i = 0; i < present.length; i++) {
