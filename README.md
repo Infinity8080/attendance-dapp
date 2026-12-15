@@ -122,8 +122,16 @@ Every write answers with a toast, so the pages stay quiet and the result is alwa
 | `approveRegistration(wallet)` | the office | makes the student record from the stored name and roll number |
 | `rejectRegistration(wallet)` | the office | marks the request rejected. The student may ask again. |
 
-`registerStudent(wallet, name, rollNo)` still exists for the case where a student cannot
-connect. It closes any open request from the same wallet.
+`registerStudent(wallet, name, rollNo)` still exists in the contract for the case where a
+student cannot connect, and `addTeacher` appoints a teacher. The office page does not show
+them: the demo setup pre-assigns both teachers and self sign-up covers the rest. Call them
+from the CLI if you need them:
+
+```bash
+cast send $REGISTRY "addTeacher(address)" 0xTeacherWallet \
+  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
+  --rpc-url http://127.0.0.1:8545
+```
 
 ### Data
 

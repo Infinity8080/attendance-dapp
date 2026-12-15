@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { isAddress } from "viem";
 import { useReadContract } from "wagmi";
 
 import { RoleGate } from "@/components/role-gate";
@@ -17,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Empty, Field, Meter, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
+import { Empty, Meter, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import {
   registry,
   type RegistrationRequestRecord,
@@ -57,7 +55,7 @@ function AdminConsole() {
       <PageHeader
         eyebrow="Office"
         title="The class list"
-        lede="Students ask to join from their own wallet. You check the name and the roll number, then approve. You can also add a student by hand or appoint a teacher."
+        lede="Students ask to join from their own wallet. You check the name and the roll number, then approve. Teachers arrive pre-assigned from the demo setup."
         aside={
           <div className="flex flex-col items-end gap-2">
             <Pill tone="ink">Office account</Pill>
@@ -94,11 +92,6 @@ function AdminConsole() {
           />
         )}
       </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <EnrolStudentForm />
-        <AppointTeacherForm />
-      </div>
 
       <section className="mt-10">
         <SectionTitle aside={`${records.length} on the list`}>Students</SectionTitle>
@@ -216,150 +209,6 @@ function RequestRow({
         </div>
       </div>
     </>
-  );
-}
-
-function EnrolStudentForm() {
-  const [wallet, setWallet] = useState("");
-  const [name, setName] = useState("");
-  const [roll, setRoll] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const tx = useTx();
-
-  useEffect(() => {
-    if (!tx.confirmed) return;
-    setWallet("");
-    setName("");
-    setRoll("");
-  }, [tx.confirmed]);
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setProblem(null);
-
-    if (!isAddress(wallet)) return setProblem("That is not a wallet address.");
-    if (name.trim().length === 0) return setProblem("Add the full name.");
-    if (roll.trim().length === 0) return setProblem("Add the roll number.");
-
-    tx.writeContract({
-      ...registry,
-      functionName: "registerStudent",
-      args: [wallet, name.trim(), roll.trim()],
-    });
-  }
-
-  return (
-    <div className="soft-card p-5">
-      <h2 className="display text-[21px]">Add a student by hand</h2>
-      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-        Use this when the student cannot connect. The wallet becomes their identity.
-      </p>
-
-      <form className="mt-4 grid gap-3" onSubmit={submit}>
-        <Field label="Wallet address">
-          <input
-            className={inputClass}
-            value={wallet}
-            onChange={(event) => setWallet(event.target.value)}
-            placeholder="0x90F7…b906"
-            spellCheck={false}
-            autoComplete="off"
-          />
-        </Field>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Full name">
-            <input
-              className={inputClass}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Aarav Mehta"
-            />
-          </Field>
-          <Field label="Roll number">
-            <input
-              className={inputClass}
-              value={roll}
-              onChange={(event) => setRoll(event.target.value)}
-              placeholder="BCS21-008"
-            />
-          </Field>
-        </div>
-
-        {problem ? <Notice>{problem}</Notice> : null}
-
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-[11px] text-muted-foreground">
-            {tx.pending ? "Confirm in your wallet" : tx.confirming ? "Saving…" : "One transaction"}
-          </span>
-          <Button type="submit" className="rounded-full" disabled={tx.busy}>
-            {tx.busy ? "Saving…" : "Add student"}
-          </Button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-function AppointTeacherForm() {
-  const [wallet, setWallet] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const tx = useTx();
-
-  useEffect(() => {
-    if (tx.confirmed) setWallet("");
-  }, [tx.confirmed]);
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setProblem(null);
-    if (!isAddress(wallet)) return setProblem("That is not a wallet address.");
-
-    tx.writeContract({ ...registry, functionName: "addTeacher", args: [wallet] });
-  }
-
-  return (
-    <div className="soft-card p-5">
-      <h2 className="display text-[21px]">Appoint a teacher</h2>
-      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-        A teacher can open a class and mark the room. Nothing else.
-      </p>
-
-      <form className="mt-4 grid gap-3" onSubmit={submit}>
-        <Field label="Wallet address" hint="The teacher connects with this account.">
-          <input
-            className={inputClass}
-            value={wallet}
-            onChange={(event) => setWallet(event.target.value)}
-            placeholder="0x7099…79C8"
-            spellCheck={false}
-            autoComplete="off"
-          />
-        </Field>
-
-        <div className="grid gap-1.5 rounded-xl bg-secondary/70 p-3 text-[11px] text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span>Teacher account one</span>
-            <span className="font-mono">0x7099…79C8</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Teacher account two</span>
-            <span className="font-mono">0x3C44…93BC</span>
-          </div>
-        </div>
-
-        {problem ? <Notice>{problem}</Notice> : null}
-
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-[11px] text-muted-foreground">
-            {tx.pending ? "Confirm in your wallet" : tx.confirming ? "Saving…" : "One transaction"}
-          </span>
-          <Button type="submit" className="rounded-full" disabled={tx.busy}>
-            {tx.busy ? "Saving…" : "Appoint"}
-          </Button>
-        </div>
-      </form>
-    </div>
   );
 }
 
