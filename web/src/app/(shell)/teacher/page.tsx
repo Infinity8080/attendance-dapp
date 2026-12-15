@@ -5,14 +5,13 @@ import { useReadContract } from "wagmi";
 
 import { RoleGate } from "@/components/role-gate";
 import { Button } from "@/components/ui/button";
-import { Empty, Field, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
+import { Empty, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import { registry, type StudentRecord } from "@/lib/contract";
 import {
   formatDate,
   formatSlot,
   formatWeekday,
   inputValueToUnix,
-  shortAddress,
   todayInputValue,
 } from "@/lib/format";
 import { useSessionMarks, type MarkState } from "@/lib/use-session-marks";
@@ -142,63 +141,49 @@ function OpenSessionForm({ subjects }: { subjects: string[] }) {
   }
 
   return (
-    <div className="soft-card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="display text-[21px]">Open a class</h2>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-            One subject, one date, one slot. The same slot on the same day cannot be opened twice.
-          </p>
-        </div>
-      </div>
+    <div className="glass p-2.5">
+      <form className="grid gap-2 md:grid-cols-[1.5fr_1fr_0.9fr_auto] md:items-center" onSubmit={submit}>
+        <input
+          aria-label="Subject"
+          className={inputClass}
+          list="subject-options"
+          value={subject}
+          onChange={(event) => setSubject(event.target.value)}
+          placeholder="Subject, e.g. Data Structures"
+        />
+        <datalist id="subject-options">
+          {subjects.map((option) => (
+            <option key={option} value={option} />
+          ))}
+        </datalist>
 
-      <form className="mt-4" onSubmit={submit}>
-        <div className="grid gap-3 md:grid-cols-[1.6fr_1fr_0.9fr_auto] md:items-start">
-          <Field label="Subject" hint="Reuse a name to group the numbers.">
-            <input
-              className={inputClass}
-              list="subject-options"
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
-              placeholder="Data Structures"
-            />
-            <datalist id="subject-options">
-              {subjects.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
-          </Field>
+        <input
+          aria-label="Date"
+          className={inputClass}
+          type="date"
+          value={date}
+          onChange={(event) => setDate(event.target.value)}
+        />
 
-          <Field label="Date">
-            <input
-              className={inputClass}
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </Field>
+        <select
+          aria-label="Slot"
+          className={inputClass}
+          value={slot}
+          onChange={(event) => setSlot(event.target.value)}
+        >
+          {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
+            <option key={value} value={value}>
+              {formatSlot(value)}
+            </option>
+          ))}
+        </select>
 
-          <Field label="Slot">
-            <select
-              className={inputClass}
-              value={slot}
-              onChange={(event) => setSlot(event.target.value)}
-            >
-              {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
-                <option key={value} value={value}>
-                  {formatSlot(value)}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Button type="submit" className="rounded-full md:mt-[26px]" disabled={tx.busy}>
-            {tx.busy ? "Saving…" : "Open class"}
-          </Button>
-        </div>
-
-        {problem ? <Notice>{problem}</Notice> : null}
+        <Button type="submit" className="rounded-full" disabled={tx.busy}>
+          {tx.busy ? "Saving…" : "Open class"}
+        </Button>
       </form>
+
+      {problem ? <div className="mt-2"><Notice>{problem}</Notice></div> : null}
     </div>
   );
 }
@@ -261,11 +246,20 @@ function MarkingSheet({
   const tx = useTx();
   const lock = useTx();
 
+  // A class with no marks on chain starts with everyone present, so the
+  // teacher only taps the absentees.
+  const fresh = marks.size > 0 && [...marks.values()].every((state) => state === "none");
+
   useEffect(() => {
     if (initialized.current || marks.size === 0) return;
-    setDraft(Object.fromEntries(marks));
+    const allNone = [...marks.values()].every((state) => state === "none");
+    setDraft(
+      Object.fromEntries(
+        addresses.map((address) => [address, allNone ? "present" : (marks.get(address) ?? "none")]),
+      ),
+    );
     initialized.current = true;
-  }, [marks]);
+  }, [marks, addresses]);
 
   useEffect(() => {
     if (!tx.confirmed) return;
@@ -304,8 +298,7 @@ function MarkingSheet({
         <div>
           <h2 className="display text-[24px] leading-none">{session.subject}</h2>
           <p className="mt-1.5 text-[11px] text-muted-foreground">
-            {formatWeekday(session.date)} {formatDate(session.date)} · {formatSlot(session.slot)} ·
-            opened by {shortAddress(session.teacher)}
+            {formatWeekday(session.date)} {formatDate(session.date)} · {formatSlot(session.slot)}
           </p>
         </div>
 
@@ -391,7 +384,9 @@ function MarkingSheet({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3.5">
         <span className="text-[11px] text-muted-foreground">
           {changed === 0
-            ? "Nothing to save yet"
+            ? fresh
+              ? "Everyone starts present. Tap A for who is away, then save."
+              : "Nothing to save yet"
             : `${changed} ${changed === 1 ? "student" : "students"} changed`}
         </span>
 

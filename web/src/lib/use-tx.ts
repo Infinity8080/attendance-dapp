@@ -16,7 +16,7 @@ const MESSAGES: Record<string, string> = {
   addTeacher: "Teacher appointed.",
   removeTeacher: "Teacher removed.",
   setStudentActive: "Roster updated.",
-  openSession: "Class opened. Its sheet is ready below.",
+  openSession: "Class opened. Everyone starts present — tap A for the absentees.",
   markBatch: "Saved. The new marks are on the record.",
 };
 
