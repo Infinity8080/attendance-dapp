@@ -138,8 +138,7 @@
   }
 
   .nav-link:hover {
-    @apply -translate-y-0.5 text-foreground;
-    background: linear-gradient(180deg, hsl(0 0% 100% / 0.95), hsl(45 24% 94% / 0.9));
+    @apply -translate-y-0.5 bg-white/85 text-foreground;
     box-shadow:
       inset 0 1px 0 hsl(0 0% 100% / 0.7),
       0 10px 20px -12px hsl(0 0% 12% / 0.45);
@@ -151,8 +150,7 @@
 
   /* The page you are on, inside the bar. */
   .nav-link-active {
-    @apply font-medium text-foreground;
-    background: linear-gradient(180deg, hsl(0 0% 100% / 0.95), hsl(45 20% 93% / 0.9));
+    @apply bg-white/75 font-medium text-foreground;
     box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.7);
   }
 }
