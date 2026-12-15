@@ -168,7 +168,7 @@ function WalletButton() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full px-3.5 font-normal"
+              className="rounded-full border-foreground/80 px-3.5 font-normal [border-width:0.2px]"
               onClick={openAccountModal}
             >
               {account.ensName ?? shortAddress(account.address)}
