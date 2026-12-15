@@ -1,12 +1,12 @@
 "use client";
 
 /*
- * Aurora background, from React Bits (https://reactbits.dev/c/backgrounds/aurora)
+ * Aurora from React Bits (https://reactbits.dev/c/backgrounds/aurora)
  * Copyright (c) 2026 David Haz
  * MIT + Commons Clause License Condition v1.0
  * https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
  *
- * The shader and WebGL setup are unchanged. The file uses the project's quote style.
+ * Vendored file. The component code is unchanged apart from quote style.
  */
 
 import { useEffect, useRef, type CSSProperties } from "react";

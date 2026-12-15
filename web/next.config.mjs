@@ -8,7 +8,11 @@ const nextConfig = {
 
   // Pull only the icons and helpers that a page uses.
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: [
+      "lucide-react",
+      "@hugeicons/react",
+      "@hugeicons/core-free-icons",
+    ],
   },
 
   // `next dev --turbopack` uses this block. `next build` uses the webpack

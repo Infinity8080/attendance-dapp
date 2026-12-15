@@ -202,7 +202,7 @@ down.
 │   ├── src/app/api/ledger/        # JSON view of the register
 │   ├── src/components/ui/         # shadcn/ui primitives
 │   ├── src/components/kit.tsx     # page headers, stats, pills, meters
-│   ├── src/components/aurora.tsx  # WebGL background on the public hero
+│   ├── src/components/reactbits/  # React Bits pieces: Aurora, Counter, Stepper, Spotlight Card, Shiny Text
 │   └── src/lib/                   # contract target, hooks, ABI
 └── scripts/sync.mjs               # copies ABI and address into the web app
 ```
@@ -277,14 +277,18 @@ export PATH="$PATH:$HOME/.config/.foundry/bin"
 - Only the public page renders on the server. It ships no wallet code.
 - The hero aurora is one WebGL canvas. It stops drawing when it scrolls out of view, when
   the tab is hidden, or when the system asks for reduced motion.
+- The home page ships no animation library. Every motion component is dependency free
+  except the step-through, which pulls three icons from `@hugeicons/core-free-icons`.
 
 ---
 
 ## Credits
 
-The hero background is the Aurora component from [React Bits](https://reactbits.dev/c/backgrounds/aurora)
-by David Haz. It is used under the MIT + Commons Clause license. The notice sits at the top
-of `web/src/components/aurora.tsx`.
+The public page uses four pieces from [React Bits](https://reactbits.dev) by David Haz:
+the Aurora hero background, the Counter odometer behind every stat, the Stepper under
+"How it works", and the Spotlight Card hover on the role cards. They are vendored under
+`web/src/components/reactbits/` and used under the MIT + Commons Clause license. The
+notice sits at the top of each file.
 
 ---
 

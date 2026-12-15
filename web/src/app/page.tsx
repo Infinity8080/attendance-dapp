@@ -1,6 +1,11 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
-import Aurora from "@/components/aurora";
+import { ArrowUpRight } from "lucide-react";
+
+import Aurora from "@/components/reactbits/aurora";
+import ShinyText from "@/components/reactbits/shiny-text";
+import Stepper, { Step } from "@/components/reactbits/stepper";
 import { RoleCards } from "@/components/role-cards";
 import { StaticFrame } from "@/components/static-frame";
 import { Button } from "@/components/ui/button";
@@ -13,25 +18,54 @@ export const dynamic = "force-dynamic";
 const steps = [
   {
     index: "01",
+    label: "Sign up",
+    short: "A wallet sends a request",
     title: "A student signs up",
     body: "They open the student page, connect a wallet, and send their name and roll number. Nothing joins the class list yet.",
+    href: "/student",
+    cta: "Open the student page",
   },
   {
     index: "02",
+    label: "Approval",
+    short: "The office checks the details",
     title: "The office says yes",
     body: "The office account sees the request and approves it. Only then does that wallet become a student in the register.",
+    href: "/admin",
+    cta: "Open the office page",
   },
   {
     index: "03",
+    label: "Marking",
+    short: "One save for the whole room",
     title: "A teacher marks the class",
     body: "The teacher picks the subject, the date and the slot, taps present or absent for each student, then saves once.",
+    href: "/teacher",
+    cta: "Open the teacher page",
   },
   {
     index: "04",
+    label: "History",
+    short: "Every change stays on record",
     title: "The record keeps every change",
     body: "A correction adds a new line instead of erasing the old one. The time and the account stay attached to both.",
+    href: "/student",
+    cta: "See a student record",
   },
 ];
+
+const stepperTheme = {
+  "--stepper-frame": "hsl(45 30% 97% / 0.9)",
+  "--stepper-frame-edge": "hsl(40 14% 85%)",
+  "--stepper-tile": "linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(45 30% 97%) 100%)",
+  "--stepper-tile-edge": "hsl(40 14% 87%)",
+  "--stepper-tile-highlight": "hsl(0 0% 100%)",
+  "--stepper-well": "hsl(45 24% 92%)",
+  "--stepper-ink": "hsl(0 0% 12%)",
+  "--stepper-muted": "hsl(0 0% 42%)",
+  "--stepper-faint": "hsl(40 14% 80%)",
+  "--stepper-ring": "hsl(0 0% 32%)",
+} as CSSProperties;
 
 export default async function HomePage() {
   const ledger = await readLedger();
@@ -80,7 +114,18 @@ export default async function HomePage() {
           </span>
 
           <h1 className="display mx-auto mt-6 max-w-[760px] text-[clamp(38px,6.4vw,68px)] leading-[0.98]">
-            Attendance that keeps <em className="italic">its word</em>.
+            Attendance that keeps{" "}
+            <em className="italic">
+              <ShinyText
+                text="its word"
+                color="#1e1e1e"
+                shineColor="#c6d62b"
+                trigger="view"
+                speed={0.8}
+                delay={300}
+              />
+            </em>
+            .
           </h1>
 
           <p className="mx-auto mt-5 max-w-[540px] text-[15px] leading-relaxed text-muted-foreground">
@@ -185,21 +230,40 @@ export default async function HomePage() {
       </section>
 
       <section id="how" className="page scroll-mt-24 pb-16">
-        <SectionTitle aside="four steps, no paperwork">How it works</SectionTitle>
+        <SectionTitle aside="pick a step">How it works</SectionTitle>
 
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">
+        <Stepper
+          orientation="vertical"
+          theme="light"
+          accentColor="#D1E043"
+          width="100%"
+          radius={24}
+          frame
+          showFooter={false}
+          transition="slide"
+          style={stepperTheme}
+        >
           {steps.map((step) => (
-            <article key={step.index} className="bg-card p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary font-mono text-[11px]">
-                  {step.index}
-                </span>
-                <h3 className="display text-[21px] leading-none">{step.title}</h3>
+            <Step key={step.index} title={step.label} description={step.short}>
+              <div className="pb-1">
+                <p className="eyebrow">Step {step.index}</p>
+                <h3 className="display mt-2 text-[clamp(24px,3vw,32px)] leading-tight">
+                  {step.title}
+                </h3>
+                <p className="mt-3 max-w-[540px] text-[14px] leading-relaxed text-muted-foreground">
+                  {step.body}
+                </p>
+                <Link
+                  href={step.href}
+                  className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+                >
+                  {step.cta}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{step.body}</p>
-            </article>
+            </Step>
           ))}
-        </div>
+        </Stepper>
       </section>
 
       <section className="page pb-20">

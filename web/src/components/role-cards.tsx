@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { ArrowUpRight } from "lucide-react";
 
+import SpotlightCard from "@/components/reactbits/spotlight-card";
+
 const roles = [
   {
     href: "/admin",
@@ -27,23 +29,37 @@ const roles = [
  */
 export function RoleCards() {
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-3">
       {roles.map((role) => (
-        <Link
+        <SpotlightCard
           key={role.href}
-          href={role.href}
-          className="soft-card group flex flex-col justify-between p-6 transition-transform duration-200 hover:-translate-y-0.5"
+          theme="light"
+          spotlightColor="#D1E043"
+          intensity={0.6}
+          spotlightSize={300}
+          softness={0.7}
+          borderGlow={0.5}
+          proximity={90}
+          smoothing={0.3}
+          className="group flex h-full flex-col transition-transform duration-200 hover:-translate-y-0.5"
         >
-          <div>
-            <h3 className="display text-[26px] leading-none">{role.title}</h3>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{role.body}</p>
-          </div>
+          <Link
+            href={role.href}
+            className="flex flex-1 flex-col justify-between after:absolute after:inset-0 after:content-['']"
+          >
+            <div>
+              <h3 className="display text-[26px] leading-none">{role.title}</h3>
+              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+                {role.body}
+              </p>
+            </div>
 
-          <div className="mt-6 flex items-center justify-between text-[12px] text-muted-foreground">
-            <span>Open</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
-        </Link>
+            <div className="mt-6 flex items-center justify-between text-[12px] text-muted-foreground">
+              <span>Open</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </div>
+          </Link>
+        </SpotlightCard>
       ))}
     </div>
   );

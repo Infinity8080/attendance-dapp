@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import Counter from "@/components/reactbits/counter";
 import { cn } from "@/lib/utils";
 
 /** Big page title with an optional line of context and a right-hand slot. */
@@ -63,7 +64,7 @@ const toneFill = {
 
 export type Tone = keyof typeof toneText;
 
-/** One number with a small caption. */
+/** One number with a small caption. A numeric value rolls into place. */
 export function Stat({
   label,
   value,
@@ -83,7 +84,11 @@ export function Stat({
         {label}
       </p>
       <p className={cn("display mt-3 text-[34px] leading-none tabular-nums", toneText[tone])}>
-        {value}
+        {typeof value === "number" ? (
+          <Counter value={value} fontSize="inherit" duration={0.9} motionBlur={false} />
+        ) : (
+          value
+        )}
         {unit ? <span className="ml-0.5 text-[18px]">{unit}</span> : null}
       </p>
       {hint ? <div className="mt-3 text-[12px] leading-snug text-muted-foreground">{hint}</div> : null}
