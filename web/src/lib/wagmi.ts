@@ -8,10 +8,9 @@ import { foundry } from "wagmi/chains";
  * The app talks to a local Foundry node. Only the injected connector is enabled,
  * so no WalletConnect project id is needed to run the demo.
  *
- * `multiInjectedProviderDiscovery: false` stops wagmi from adding one connector
- * per EIP-6963 announcement. Wallets that announce twice with the same id (for
- * example Backpack) then showed up twice in the modal and React warned about a
- * duplicate key. The single injected wallet covers every extension instead.
+ * EIP-6963 discovery stays on: every installed extension (MetaMask, Backpack,
+ * Phantom, Rabby, ...) then shows up in the modal under its own name, and the
+ * row connects to exactly that extension.
  */
 export const wagmiConfig = getDefaultConfig({
   appName: "Attendance Ledger",
@@ -19,10 +18,9 @@ export const wagmiConfig = getDefaultConfig({
   chains: [foundry],
   wallets: [
     {
-      groupName: "Local node",
+      groupName: "Browser",
       wallets: [injectedWallet],
     },
   ],
-  multiInjectedProviderDiscovery: false,
   ssr: true,
 });

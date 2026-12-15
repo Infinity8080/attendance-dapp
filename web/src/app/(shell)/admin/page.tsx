@@ -5,6 +5,9 @@ import { isAddress } from "viem";
 import { useReadContract } from "wagmi";
 
 import { RoleGate } from "@/components/role-gate";
+import AnimatedList, {
+  type AnimatedListEntry,
+} from "@/components/reactbits/animated-list";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -44,6 +47,11 @@ function AdminConsole() {
 
   const activeCount = records.filter((record) => record.active).length;
 
+  const requestItems: AnimatedListEntry[] = waitingWallets.map((wallet, index) => ({
+    id: wallet,
+    title: waitingRequests[index]?.name ?? "Unnamed",
+  }));
+
   return (
     <div>
       <PageHeader
@@ -65,21 +73,26 @@ function AdminConsole() {
           Sign-up requests
         </SectionTitle>
 
-        <div className="soft-card overflow-hidden">
-          {waitingWallets.length === 0 ? (
+        {waitingWallets.length === 0 ? (
+          <div className="soft-card overflow-hidden">
             <Empty>No one is waiting. A student can send a request from the student page.</Empty>
-          ) : (
-            <ul>
-              {waitingWallets.map((wallet, index) => (
-                <RequestRow
-                  key={wallet}
-                  wallet={wallet}
-                  request={waitingRequests[index]}
-                />
-              ))}
-            </ul>
-          )}
-        </div>
+          </div>
+        ) : (
+          <AnimatedList
+            items={requestItems}
+            renderItem={(_item, index) => (
+              <RequestRow wallet={waitingWallets[index]} request={waitingRequests[index]} />
+            )}
+            theme="light"
+            accentColor="#D1E043"
+            width="100%"
+            radius={14}
+            maxHeight={460}
+            animation="pop"
+            stagger={0.06}
+            frame
+          />
+        )}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -154,7 +167,7 @@ function RequestRow({
   const busy = approve.busy || reject.busy;
 
   return (
-    <li className="border-b border-border px-5 py-4 last:border-b-0">
+    <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -208,7 +221,7 @@ function RequestRow({
           {describeError(approve.error ?? reject.error)}
         </p>
       ) : null}
-    </li>
+    </>
   );
 }
 
