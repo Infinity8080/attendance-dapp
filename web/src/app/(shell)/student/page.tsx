@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
 
 import { ConnectGate } from "@/components/role-gate";
+import { ExpandableStat } from "@/components/expandable-stat";
 import { Button } from "@/components/ui/button";
-import { Empty, Field, Meter, Notice, PageHeader, Pill, SectionTitle, Stat } from "@/components/kit";
+import { Empty, Field, Meter, Notice, PageHeader, Pill, SectionTitle } from "@/components/kit";
 import { REQUEST_STATUS, registry, type MarkRecord } from "@/lib/contract";
 import {
   formatClock,
@@ -211,6 +212,7 @@ function StudentRecord({ identity }: { identity: Identity }) {
   const { sessions } = useSessions();
   const address = identity.address;
   const [trailFor, setTrailFor] = useState<bigint | null>(null);
+  const [openCard, setOpenCard] = useState<"attended" | "marked" | "attendance" | "recorded" | null>(null);
 
   const marksQuery = useReadContracts({
     contracts: sessions.map((session) => ({
@@ -275,34 +277,72 @@ function StudentRecord({ identity }: { identity: Identity }) {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Classes attended" value={present} />
-        <Stat label="Classes marked" value={marked} />
-        <Stat
+        <ExpandableStat
+          id="attended"
+          label="Classes attended"
+          value={present}
+          open={openCard === "attended"}
+          onOpen={() => setOpenCard("attended")}
+          onClose={() => setOpenCard(null)}
+        >
+          <MiniSessions
+            empty="Nothing is on the record yet."
+            sessions={sessions}
+            resolve={(session) => {
+              const mark = marks.get(String(session.id));
+              if (!mark?.marked) return { label: "Not marked", tone: "neutral" };
+              return mark.present
+                ? { label: "Present", tone: "lime" }
+                : { label: "Absent", tone: "coral" };
+            }}
+            filter={(session) => Boolean(marks.get(String(session.id))?.present)}
+          />
+        </ExpandableStat>
+
+        <ExpandableStat
+          id="marked"
+          label="Classes marked"
+          value={marked}
+          open={openCard === "marked"}
+          onOpen={() => setOpenCard("marked")}
+          onClose={() => setOpenCard(null)}
+        >
+          <MiniSessions
+            empty="No marks yet."
+            sessions={sessions}
+            resolve={(session) => {
+              const mark = marks.get(String(session.id));
+              return mark?.present
+                ? { label: "Present", tone: "lime" }
+                : { label: "Absent", tone: "coral" };
+            }}
+            filter={(session) => Boolean(marks.get(String(session.id))?.marked)}
+          />
+        </ExpandableStat>
+
+        <ExpandableStat
+          id="attendance"
           label="Attendance"
           value={overall}
           unit="%"
           tone={tone}
-          hint={<Meter value={overall} tone={tone} />}
-        />
-        <Stat label="Classes recorded" value={sessions.length} />
-      </div>
-
-      <section className="mt-9">
-        <SectionTitle aside="present ÷ marked">By subject</SectionTitle>
-
-        <div className="soft-card overflow-hidden">
+          meter={overall}
+          open={openCard === "attendance"}
+          onOpen={() => setOpenCard("attendance")}
+          onClose={() => setOpenCard(null)}
+        >
           {bySubject.length === 0 ? (
-            <Empty>No marks yet.</Empty>
+            <p className="py-6 text-center text-[13px] text-muted-foreground">No marks yet.</p>
           ) : (
-            <ul>
+            <ul className="mt-5 max-h-[46vh] overflow-y-auto">
               {bySubject.map(([subject, entry]) => {
                 const value = percentOf(entry.present, entry.marked);
                 const subjectTone = value >= 75 ? "lime" : value >= 50 ? "amber" : "coral";
 
                 return (
-                  <li key={subject} className="border-b border-border px-5 py-3.5 last:border-b-0">
+                  <li key={subject} className="border-b border-border py-2.5 last:border-b-0">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-[13px] font-medium">{subject}</span>
+                      <span className="text-[13px]">{subject}</span>
                       <span className="text-[11px] tabular-nums text-muted-foreground">
                         {entry.present}/{entry.marked} · {value}%
                       </span>
@@ -315,8 +355,29 @@ function StudentRecord({ identity }: { identity: Identity }) {
               })}
             </ul>
           )}
-        </div>
-      </section>
+        </ExpandableStat>
+
+        <ExpandableStat
+          id="recorded"
+          label="Classes recorded"
+          value={sessions.length}
+          open={openCard === "recorded"}
+          onOpen={() => setOpenCard("recorded")}
+          onClose={() => setOpenCard(null)}
+        >
+          <MiniSessions
+            empty="No classes recorded yet."
+            sessions={sessions}
+            resolve={(session) => {
+              const mark = marks.get(String(session.id));
+              if (!mark?.marked) return { label: "Not marked", tone: "neutral" };
+              return mark.present
+                ? { label: "Present", tone: "lime" }
+                : { label: "Absent", tone: "coral" };
+            }}
+          />
+        </ExpandableStat>
+      </div>
 
       <section className="mt-9">
         <SectionTitle aside="tap a row to see its history">Class by class</SectionTitle>
@@ -358,6 +419,49 @@ function StudentRecord({ identity }: { identity: Identity }) {
         </div>
       </section>
     </div>
+  );
+}
+
+/** A compact session list for inside an expanded card. */
+function MiniSessions({
+  sessions,
+  resolve,
+  filter,
+  empty,
+}: {
+  sessions: SessionWithId[];
+  resolve: (session: SessionWithId) => { label: string; tone: "lime" | "coral" | "neutral" };
+  filter?: (session: SessionWithId) => boolean;
+  empty: string;
+}) {
+  const visible = filter ? sessions.filter(filter) : sessions;
+
+  return (
+    <ul className="mt-5 max-h-[46vh] overflow-y-auto">
+      {visible.length === 0 ? (
+        <li className="py-6 text-center text-[13px] text-muted-foreground">{empty}</li>
+      ) : (
+        visible.map((session) => {
+          const { label, tone } = resolve(session);
+
+          return (
+            <li
+              key={String(session.id)}
+              className="flex items-center justify-between gap-3 border-b border-border py-2.5 last:border-b-0"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[13px]">{session.subject}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {formatWeekday(session.date)} {formatDate(session.date)} ·{" "}
+                  {formatSlot(session.slot)}
+                </p>
+              </div>
+              <Pill tone={tone}>{label}</Pill>
+            </li>
+          );
+        })
+      )}
+    </ul>
   );
 }
 
