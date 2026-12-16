@@ -46,6 +46,18 @@ export function useTx() {
     if (error) toast.error(describeError(error) ?? "The transaction did not go through.");
   }, [error]);
 
+  // A write that never lands is usually a wallet problem (a stale nonce after
+  // a chain restart). Say so after a pause, instead of waiting in silence.
+  useEffect(() => {
+    if (!confirming || !hash) return;
+    const timer = window.setTimeout(() => {
+      toast(
+        "Still waiting for the block. If MetaMask keeps showing 'submitted', clear its activity data: Settings > Advanced > Clear activity and nonce data, then try again.",
+      );
+    }, 12_000);
+    return () => window.clearTimeout(timer);
+  }, [confirming, hash]);
+
   return {
     writeContract,
     hash,

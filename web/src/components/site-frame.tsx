@@ -37,7 +37,9 @@ function canOpen(href: string, role: Role): boolean {
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { role, isConnected } = useIdentity();
-  const { data: blockNumber } = useBlockNumber({ watch: true });
+  // A slow refresh keeps the footer honest without flooding the node log
+  // with eth_blockNumber calls every few seconds.
+  const { data: blockNumber } = useBlockNumber({ query: { refetchInterval: 30_000 } });
   const { chainId } = useAccount();
 
   // Speak up when the wallet sits on the wrong network, and when it finds
